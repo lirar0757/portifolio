@@ -45,6 +45,10 @@
 
   /* Medidas */
   --margem: clamp(1.25rem, 4vw, 3.5rem);
+
+  /* Em monitores muito largos, o conteúdo das seções para de crescer
+     em 1680px e fica centralizado (a abertura continua na tela toda) */
+  --margem-conteudo: max(var(--margem), calc((100vw - 1680px) / 2));
   --espaco-secao: clamp(6rem, 14vw, 12rem);
   --largura-texto: 36rem;
 
@@ -633,7 +637,7 @@ html.lenis body {
 /* ---------- 4c. Sobre ---------- */
 
 .sobre {
-  padding: var(--espaco-secao) var(--margem);
+  padding: var(--espaco-secao) var(--margem-conteudo);
 }
 
 .sobre__declaracao {
@@ -707,7 +711,7 @@ html.lenis body {
 /* ---------- 4d. Projeto publicado ---------- */
 
 .projeto {
-  padding: 0 var(--margem) var(--espaco-secao);
+  padding: 0 var(--margem-conteudo) var(--espaco-secao);
 }
 
 .projeto__cabecalho {
@@ -744,7 +748,10 @@ html.lenis body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  height: 70vh;
+
+  /* Proporção de tela de computador, sem passar de 70% da altura */
+  aspect-ratio: 5 / 4;
+  max-height: 70vh;
   padding: clamp(1rem, 2vw, 1.75rem);
   overflow: hidden;
   border-radius: 14px;
@@ -866,7 +873,7 @@ html.lenis body {
 
   /* A folga à direita deixa o último projeto chegar perto do meio da
      tela, onde ele termina de se endireitar, como os outros */
-  padding: 0 28vw 0 var(--margem);
+  padding: 0 28vw 0 var(--margem-conteudo);
   will-change: transform;
 }
 
@@ -934,7 +941,7 @@ html.lenis body {
 /* ---------- 4f. Para pequenos negócios ---------- */
 
 .negocios {
-  padding: var(--espaco-secao) var(--margem);
+  padding: var(--espaco-secao) var(--margem-conteudo);
 }
 
 .negocios__chamada {
@@ -1002,7 +1009,7 @@ html.lenis body {
 /* ---------- 4g. Currículo ---------- */
 
 .curriculo {
-  padding: var(--espaco-secao) var(--margem);
+  padding: var(--espaco-secao) var(--margem-conteudo);
 }
 
 .curriculo__grade {
@@ -1084,7 +1091,7 @@ html.lenis body {
 /* ---------- 4h. Contato e rodapé ---------- */
 
 .contato {
-  padding: var(--espaco-secao) var(--margem);
+  padding: var(--espaco-secao) var(--margem-conteudo);
 }
 
 .contato__titulo {
@@ -1286,6 +1293,54 @@ html.lenis body {
 
   .certificados {
     grid-template-columns: 1fr;
+  }
+}
+
+
+/* ---------- 5. Telas baixas (celular deitado) ---------- */
+
+@media (max-height: 520px) and (orientation: landscape) {
+
+  /* A abertura cabe inteira na tela, sem altura mínima */
+  .abertura {
+    min-height: 0;
+  }
+
+  .abertura__dica {
+    display: none;
+  }
+
+  .abertura__intro {
+    width: min(100%, 22rem);
+    margin-bottom: 0.5rem;
+  }
+
+  .abertura__funcao {
+    font-size: 0.875rem;
+  }
+
+  .abertura__texto {
+    margin: 0.25rem 0 0.75rem;
+    font-size: 1.0625rem;
+  }
+
+  .abertura__acoes .botao {
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    font-size: 0.9375rem;
+  }
+
+  .abertura__nome {
+    font-size: min(calc((100vw - 2 * var(--margem)) / 6.4), 22vh);
+  }
+
+  /* Em construção: cartões mais baixos para caber na altura */
+  .estudo {
+    min-height: 0;
+  }
+
+  .estudo__aprendendo {
+    padding-top: 1rem;
   }
 }
 

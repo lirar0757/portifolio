@@ -591,10 +591,13 @@ function iniciarCurriculo() {
     });
   }
 
-  // Certificados: cada um chega de um lado, meio torto, e se encaixa
+  // Certificados: cada um chega de um lado, meio torto, e se encaixa.
+  // No celular o deslocamento é menor, para o texto não sumir pela borda.
+  const deslocamento = Math.min(120, window.innerWidth * 0.12);
+
   for (const [indice, certificado] of $$(".certificado").entries()) {
     gsap.fromTo(certificado, {
-      x: indice % 2 ? 120 : -120,
+      x: indice % 2 ? deslocamento : -deslocamento,
       rotation: indice % 2 ? 4 : -4,
       opacity: 0,
     }, {
