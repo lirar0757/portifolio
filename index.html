@@ -1,51 +1,496 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" class="sem-js">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portifolio</title>
-    <link rel="stylesheet" href="./styles/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Rafael Lira | Desenvolvedor de sistemas</title>
+
+  <meta name="description" content="Rafael Lira, desenvolvedor de sistemas. Transformo rotinas bagunçadas em sistemas simples de usar, para equipes de tecnologia e pequenos negócios.">
+  <meta name="theme-color" content="#100E17">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rafael Lira | Desenvolvedor de sistemas">
+  <meta property="og:description" content="Transformo rotinas bagunçadas em sistemas simples de usar.">
+  <meta property="og:image" content="https://portifolio-gold-one.vercel.app/assets/imagens/compartilhar.jpg">
+  <meta property="og:url" content="https://portifolio-gold-one.vercel.app/">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="./assets/imagens/icone.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/fontes/archivo-variavel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/estilo.css">
+
+  <!-- Troca a classe "sem-js" por "com-js" antes de desenhar a página.
+       Assim, quem estiver sem JavaScript vê tudo pronto, sem animação. -->
+  <script>
+    document.documentElement.classList.replace("sem-js", "com-js");
+
+    setTimeout(() => {
+      document.documentElement.classList.add("liberado");
+    }, 2500);
+  </script>
 </head>
-<body>
-    <header class="cabecalho">
-        <nav class="cabecalho__menu">
-          <a class="cabecalho__menu__link" href="index.html">Home</a>
-          <a class="cabecalho__menu__link" href="about.html">Sobre mim</a>
-          <a class="cabecalho__menu__link" href="curriculum.html">Currículo</a>
-        </nav>
-    </header>
-     <main class="apresentacao">
-        <section class= "apresentacao__conteudo">
-            <h1  class= "apresentacao__conteudo__titulo">Eleve seu negócio digital a outro nível <strong class= "titulo-destaque">com um Front-end de qualidade!</strong></h1>
-            <p class= "apresentacao__conteudo__texto">Olá! Sou Rafael Lira, desenvolvedor Front-End especializado em HTML e CSS. Ajudo pequenos negócios e designers a colocarem boas ideias em prática. Vamos conversar?</p>
-                <div class="apresentacao__links">
-                  <h2 class="apresentacao__links__subtitulo"> 
-                    Acesse minhas redes:
-                  </h2>
-  <a
-    href="https://www.linkedin.com/in/rafael-lira-337b52381/"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="apresentacao__links__link"
-  >
-    LinkedIn
-  </a>
+<body data-tema="escuro">
 
-  <a
-    href="https://github.com/lirar0757"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="apresentacao__links__link"
-  >
-    GitHub
-  </a>
-</div>
+  <a class="pular" href="#sobre">Pular para o conteúdo</a>
 
-        </section>
-            <img class="apresentacao__imagem" src= ./assets/image.png alt="Foto do Rafael">
-    </main>
-    <footer class="rodape">
-      <p>Desenvolvido por Rafael Lira | Front-end Developer.</p>
-    </footer>
+
+  <!-- ========== Cabeçalho ========== -->
+
+  <header class="cabecalho">
+    <a class="cabecalho__marca" href="#inicio" aria-label="Rafael Lira, voltar ao início">Rafael Lira</a>
+
+    <nav class="cabecalho__menu" aria-label="Seções do site">
+      <a class="cabecalho__link" href="#sobre">Sobre</a>
+      <a class="cabecalho__link" href="#projetos">Projetos</a>
+      <a class="cabecalho__link" href="#estudos">Estudos</a>
+      <a class="cabecalho__link" href="#curriculo">Currículo</a>
+      <a class="cabecalho__link" href="#contato">Contato</a>
+    </nav>
+
+    <button class="cabecalho__botao" type="button" aria-expanded="false" aria-controls="menu-celular">
+      Menu
+    </button>
+  </header>
+
+  <div class="menu-celular" id="menu-celular" hidden>
+    <nav class="menu-celular__lista" aria-label="Seções do site">
+      <a class="menu-celular__link" href="#sobre">Sobre</a>
+      <a class="menu-celular__link" href="#projetos">Projetos</a>
+      <a class="menu-celular__link" href="#estudos">Estudos</a>
+      <a class="menu-celular__link" href="#curriculo">Currículo</a>
+      <a class="menu-celular__link" href="#contato">Contato</a>
+    </nav>
+
+    <button class="menu-celular__fechar" type="button">Fechar</button>
+  </div>
+
+
+  <main>
+
+    <!-- ========== Abertura ==========
+         Os cartões em 3D começam espalhados e, conforme a página
+         rola, se organizam em cinco pilhas: uma para cada tipo de
+         coisa que os meus projetos colocam em ordem. -->
+
+    <section class="abertura" id="inicio" data-tema="escuro">
+      <canvas class="abertura__cena" aria-hidden="true"></canvas>
+
+      <div class="abertura__rotulos" aria-hidden="true">
+        <span class="abertura__rotulo">Pedidos</span>
+        <span class="abertura__rotulo">Arquivos</span>
+        <span class="abertura__rotulo">Agenda</span>
+        <span class="abertura__rotulo">E-mails</span>
+        <span class="abertura__rotulo">Mensagens</span>
+      </div>
+
+      <div class="abertura__conteudo">
+        <div class="abertura__intro">
+          <p class="abertura__funcao">Desenvolvedor de sistemas</p>
+
+          <p class="abertura__texto">
+            Transformo rotinas bagunçadas em sistemas simples de usar.
+          </p>
+
+          <div class="abertura__acoes">
+            <a class="botao botao--cheio" href="#projetos">Ver projetos</a>
+            <a class="botao" href="#contato">Falar comigo</a>
+          </div>
+        </div>
+
+        <h1 class="abertura__nome">
+          <span class="somente-leitor">Rafael Lira</span>
+          <span class="abertura__linha" aria-hidden="true">Rafael</span>
+          <span class="abertura__linha" aria-hidden="true">Lira</span>
+        </h1>
+      </div>
+
+      <p class="abertura__dica" aria-hidden="true">Role a página para pôr tudo em ordem</p>
+    </section>
+
+
+    <!-- ========== Sobre ========== -->
+
+    <section class="sobre" id="sobre" data-tema="claro">
+      <h2 class="somente-leitor">Sobre mim</h2>
+
+      <p class="sobre__declaracao" data-revelar>
+        Meus projetos nascem de problemas reais. Trabalho como comprador e convivo
+        todos os dias com pedidos espalhados em conversas, planilhas e pastas.
+        Foi assim que entendi do que um pequeno negócio precisa: menos retrabalho
+        e mais clareza.
+      </p>
+
+      <div class="sobre__grade">
+        <figure class="sobre__foto">
+          <img
+            src="./assets/imagens/rafael.webp"
+            width="512"
+            height="640"
+            alt="Rafael Lira, de terno escuro, em pé num restaurante"
+            loading="lazy"
+          >
+        </figure>
+
+        <div class="sobre__texto">
+          <p>
+            Sou Rafael da Silva Lira. Estou concluindo a graduação em Análise e
+            Desenvolvimento de Sistemas e trabalho principalmente com JavaScript
+            e Node.js.
+          </p>
+
+          <p>
+            Gosto de código claro, documentado e testado, pensado tanto para quem
+            usa quanto para quem vai mantê-lo depois. Hoje busco uma oportunidade
+            para crescer como desenvolvedor numa equipe e, ao mesmo tempo, ajudo
+            pequenos negócios a organizar suas rotinas com tecnologia.
+          </p>
+
+          <p>
+            Fora da programação, gosto de ler e de ouvir música.
+          </p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ========== Projeto publicado ========== -->
+
+    <section class="projeto" id="projetos" data-tema="claro">
+      <div class="projeto__cabecalho">
+        <h2 class="titulo-secao">Organizador de Documentos</h2>
+
+        <p class="projeto__resumo">
+          Um programa para Windows que arruma pastas bagunçadas, como a de Downloads.
+          Ele separa os arquivos por assunto e, dentro de cada assunto, por tipo,
+          lendo inclusive o que está escrito dentro deles.
+        </p>
+
+        <div class="projeto__acoes">
+          <a class="botao botao--cheio" href="https://github.com/lirar0757/organizador-de-documentos">Ver o código no GitHub</a>
+          <a class="botao" href="https://github.com/lirar0757/organizador-de-documentos/releases/latest">Baixar para Windows</a>
+        </div>
+      </div>
+
+      <div class="projeto__vitrine">
+        <div class="projeto__tela" aria-hidden="true">
+          <img class="projeto__imagem projeto__imagem--ativa" src="./assets/imagens/organizador-inicio.webp" width="1400" height="859" alt="" loading="lazy">
+          <img class="projeto__imagem" src="./assets/imagens/organizador-previa.webp" width="1400" height="1224" alt="" loading="lazy">
+          <img class="projeto__imagem" src="./assets/imagens/organizador-assuntos.webp" width="1400" height="990" alt="" loading="lazy">
+        </div>
+
+        <ol class="projeto__passos">
+          <li class="passo passo--ativo">
+            <h3 class="passo__titulo">Escolha a pasta</h3>
+
+            <p class="passo__texto">
+              Você indica a pasta que quer arrumar e decide como separar: por assunto,
+              por tipo de arquivo ou pelos dois. Nada é mexido ainda.
+            </p>
+
+            <img class="passo__imagem" src="./assets/imagens/organizador-inicio.webp" width="1400" height="859" alt="Tela inicial do Organizador de Documentos, com a escolha da pasta e das formas de separar" loading="lazy">
+          </li>
+
+          <li class="passo">
+            <h3 class="passo__titulo">Confira antes de mexer</h3>
+
+            <p class="passo__texto">
+              A prévia mostra para onde vai cada arquivo e o motivo da escolha.
+              Dá para trocar o assunto, desmarcar o que não quiser e, depois,
+              desfazer tudo com um clique.
+            </p>
+
+            <img class="passo__imagem" src="./assets/imagens/organizador-previa.webp" width="1400" height="1224" alt="Prévia com a lista de arquivos, o assunto escolhido, a pasta de destino e o motivo de cada escolha" loading="lazy">
+          </li>
+
+          <li class="passo">
+            <h3 class="passo__titulo">Ajuste do seu jeito</h3>
+
+            <p class="passo__texto">
+              Cada assunto tem a sua lista de palavras-chave, editável pela própria
+              tela. O programa soma pontos pelo nome, pelo título e pelo texto de
+              cada arquivo, e o assunto com mais pontos vence.
+            </p>
+
+            <img class="passo__imagem" src="./assets/imagens/organizador-assuntos.webp" width="1400" height="990" alt="Janela de assuntos e palavras-chave, com uma linha para cada assunto" loading="lazy">
+          </li>
+        </ol>
+      </div>
+
+      <dl class="projeto__ficha">
+        <div class="projeto__item">
+          <dt>Feito com</dt>
+          <dd>Node.js e JavaScript puro, sem framework</dd>
+        </div>
+
+        <div class="projeto__item">
+          <dt>Dependências</dt>
+          <dd>Só duas: uma abre arquivos ZIP e a outra lê PDF</dd>
+        </div>
+
+        <div class="projeto__item">
+          <dt>Testes</dt>
+          <dd>Automáticos, no Linux e no Windows, a cada envio ao GitHub</dd>
+        </div>
+
+        <div class="projeto__item">
+          <dt>Segurança</dt>
+          <dd>Servidor local protegido por uma senha de uso único</dd>
+        </div>
+      </dl>
+    </section>
+
+
+    <!-- ========== Em construção ==========
+         No computador, esta parte trava na tela e os projetos
+         passam para o lado. No celular, eles ficam um embaixo do outro. -->
+
+    <section class="estudos" id="estudos" data-tema="escuro">
+      <div class="estudos__palco">
+        <div class="estudos__trilho">
+          <div class="estudos__intro">
+            <h2 class="titulo-secao">Em construção</h2>
+
+            <p class="estudos__texto">
+              Projetos que estou desenvolvendo agora. Cada um me obriga a aprender
+              algo novo.
+            </p>
+          </div>
+
+          <article class="estudo" style="--cor-pilha: var(--pilha-mensagens)">
+            <h3 class="estudo__titulo">Chat em tempo real</h3>
+
+            <p class="estudo__texto">
+              Salas de conversa, mensagens que chegam na hora e a lista de quem está
+              online, com login protegido por token.
+            </p>
+
+            <div class="estudo__aprendendo">
+              <h4 class="estudo__subtitulo">O que estou aprendendo</h4>
+
+              <ul class="etiquetas">
+                <li class="etiqueta">WebSocket</li>
+                <li class="etiqueta">Redis Pub/Sub</li>
+                <li class="etiqueta">JWT</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="estudo" style="--cor-pilha: var(--pilha-pedidos)">
+            <h3 class="estudo__titulo">Leitor de pedidos</h3>
+
+            <p class="estudo__texto">
+              Lê a conversa exportada do WhatsApp com cada fornecedor e junta os
+              pedidos feitos ao longo das semanas, sem precisar ler mensagem por
+              mensagem. Nasceu da minha rotina de comprador.
+            </p>
+
+            <div class="estudo__aprendendo">
+              <h4 class="estudo__subtitulo">O que estou aprendendo</h4>
+
+              <ul class="etiquetas">
+                <li class="etiqueta">JavaScript</li>
+                <li class="etiqueta">Leitura de arquivos de texto</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="estudo" style="--cor-pilha: var(--pilha-emails)">
+            <h3 class="estudo__titulo">Organizador de e-mail</h3>
+
+            <p class="estudo__texto">
+              Liga direto ao Gmail para classificar e organizar a caixa de entrada,
+              do mesmo jeito que o Organizador de Documentos faz com as pastas.
+            </p>
+
+            <div class="estudo__aprendendo">
+              <h4 class="estudo__subtitulo">O que estou aprendendo</h4>
+
+              <ul class="etiquetas">
+                <li class="etiqueta">API do Gmail</li>
+                <li class="etiqueta">Login com Google</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="estudo" style="--cor-pilha: var(--pilha-agenda)">
+            <h3 class="estudo__titulo">Calendário da igreja</h3>
+
+            <p class="estudo__texto">
+              Um calendário anual em que cada departamento marca suas programações.
+              Ele avisa quando duas atividades caem no mesmo período do dia e separa
+              o acesso de membros, líderes e administradores.
+            </p>
+
+            <div class="estudo__aprendendo">
+              <h4 class="estudo__subtitulo">O que estou aprendendo</h4>
+
+              <ul class="etiquetas">
+                <li class="etiqueta">Firebase</li>
+                <li class="etiqueta">Acesso por papéis</li>
+                <li class="etiqueta">Netlify</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ========== Para pequenos negócios ========== -->
+
+    <section class="negocios" id="negocios" data-tema="escuro">
+      <h2 class="titulo-secao">Para pequenos negócios</h2>
+
+      <p class="negocios__chamada">
+        Se uma rotina vive dando trabalho na sua empresa, ela provavelmente pode
+        virar um sistema.
+      </p>
+
+      <div class="negocios__tabela">
+        <div class="negocios__cabeca" aria-hidden="true">
+          <span>Hoje</span>
+          <span>Com um sistema</span>
+        </div>
+
+        <ul class="negocios__lista">
+          <li class="negocios__linha" style="--i: 0">
+            <span class="negocios__antes">Pedidos perdidos no meio das conversas do WhatsApp</span>
+            <span class="negocios__depois">Uma lista única do que foi pedido, a quem e quando</span>
+          </li>
+
+          <li class="negocios__linha" style="--i: 1">
+            <span class="negocios__antes">Planilhas que só uma pessoa entende</span>
+            <span class="negocios__depois">Uma tela simples que a equipe toda consegue usar</span>
+          </li>
+
+          <li class="negocios__linha" style="--i: 2">
+            <span class="negocios__antes">Arquivos que ninguém encontra</span>
+            <span class="negocios__depois">Pastas organizadas por assunto, sem esforço</span>
+          </li>
+
+          <li class="negocios__linha" style="--i: 3">
+            <span class="negocios__antes">Agenda espalhada em vários lugares</span>
+            <span class="negocios__depois">Um calendário só, com aviso de conflito</span>
+          </li>
+
+          <li class="negocios__linha" style="--i: 4">
+            <span class="negocios__antes">Negócio que ninguém acha na internet</span>
+            <span class="negocios__depois">Um site rápido, que funciona bem no celular</span>
+          </li>
+        </ul>
+      </div>
+
+      <a class="botao botao--cheio" href="https://www.linkedin.com/in/rafael-lira-337b52381/">Conversar no LinkedIn</a>
+    </section>
+
+
+    <!-- ========== Currículo ========== -->
+
+    <section class="curriculo" id="curriculo" data-tema="claro">
+      <h2 class="titulo-secao">Currículo</h2>
+
+      <div class="curriculo__grade">
+        <div class="curriculo__bloco">
+          <h3 class="curriculo__titulo">Formação</h3>
+
+          <ul class="curriculo__lista">
+            <li class="curriculo__item">
+              <strong>Análise e Desenvolvimento de Sistemas</strong>
+              <span>Graduação, em conclusão</span>
+            </li>
+
+            <li class="curriculo__item">
+              <strong>Cursos de HTML e CSS, com certificado</strong>
+              <span>Estrutura de arquivos e tags; classes, posicionamento e Flexbox; cabeçalho, rodapé e variáveis CSS</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="curriculo__bloco">
+          <h3 class="curriculo__titulo">Experiência</h3>
+
+          <ul class="curriculo__lista">
+            <li class="curriculo__item">
+              <strong>Comprador numa empresa do ramo alimentício</strong>
+              <span>Compras junto a fornecedores, muitas delas feitas pelo WhatsApp. É dessa rotina que vêm vários dos meus projetos.</span>
+            </li>
+
+            <li class="curriculo__item">
+              <strong>Projetos próprios</strong>
+              <span>Organizador de Documentos (publicado), chat em tempo real, leitor de pedidos, organizador de e-mail e calendário da igreja.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="curriculo__bloco">
+          <h3 class="curriculo__titulo">Tecnologias</h3>
+
+          <ul class="etiquetas">
+            <li class="etiqueta">JavaScript</li>
+            <li class="etiqueta">Node.js</li>
+            <li class="etiqueta">HTML</li>
+            <li class="etiqueta">CSS</li>
+            <li class="etiqueta">Firebase</li>
+            <li class="etiqueta">Git e GitHub</li>
+            <li class="etiqueta">GitHub Actions</li>
+            <li class="etiqueta">Testes com node:test</li>
+            <li class="etiqueta">JSDoc e TypeScript</li>
+            <li class="etiqueta">Vercel e Netlify</li>
+          </ul>
+        </div>
+
+        <div class="curriculo__bloco">
+          <h3 class="curriculo__titulo">Estudando agora</h3>
+
+          <ul class="etiquetas">
+            <li class="etiqueta">WebSocket</li>
+            <li class="etiqueta">Redis</li>
+            <li class="etiqueta">JWT</li>
+            <li class="etiqueta">API do Gmail</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ========== Contato ========== -->
+
+    <section class="contato" id="contato" data-tema="escuro">
+      <h2 class="contato__titulo">Vamos conversar?</h2>
+
+      <p class="contato__texto">
+        Estou aberto a vagas de desenvolvimento e a projetos para pequenos negócios.
+      </p>
+
+      <ul class="contato__links">
+        <li>
+          <a class="contato__link" href="https://www.linkedin.com/in/rafael-lira-337b52381/">LinkedIn</a>
+        </li>
+
+        <li>
+          <a class="contato__link" href="https://github.com/lirar0757">GitHub</a>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+
+  <!-- ========== Rodapé ========== -->
+
+  <footer class="rodape">
+    <p>Rafael Lira, 2026. Feito com HTML, CSS e JavaScript.</p>
+    <a class="rodape__link" href="#inicio">Voltar ao início</a>
+  </footer>
+
+
+  <!-- Bibliotecas: rolagem suave (Lenis) e animações presas à rolagem (GSAP) -->
+  <script src="./vendor/lenis.min.js" defer></script>
+  <script src="./vendor/gsap.min.js" defer></script>
+  <script src="./vendor/ScrollTrigger.min.js" defer></script>
+
+  <!-- O código do site. Módulos rodam depois dos scripts acima. -->
+  <script type="module" src="./js/principal.js"></script>
 </body>
 </html>

@@ -1,0 +1,1140 @@
+/* ==========================================================
+   Portfólio de Rafael Lira — estilo
+
+   Organização deste arquivo:
+   1. Fonte e cores
+   2. Base
+   3. Peças que se repetem (botões, etiquetas, títulos)
+   4. Cada seção, na ordem em que aparece na página
+   5. Celular e tablet
+   6. Menos movimento (para quem pediu isso ao sistema)
+   ========================================================== */
+
+
+/* ---------- 1. Fonte e cores ---------- */
+
+/* Archivo é uma fonte "variável": o mesmo arquivo tem do peso
+   fino ao bem grosso (100 a 900) e da letra estreita à larga
+   (62% a 125%). O site usa a largura como parte do visual. */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("../assets/fontes/archivo-variavel.woff2") format("woff2-variations");
+}
+
+:root {
+
+  /* Paleta (a mesma do meu perfil no GitHub) */
+  --cor-noite: #100E17;
+  --cor-tinta: #1B1726;
+  --cor-nevoa: #ECE8F4;
+  --cor-lilas: #8B6CF0;
+  --cor-lilas-claro: #B69CFF;
+  --cor-lavanda: #D9D3EA;
+  --cor-gelo: #EEEAF7;
+
+  /* Cor de cada pilha da abertura (e do projeto ligado a ela) */
+  --pilha-pedidos: #8B6CF0;
+  --pilha-arquivos: #B69CFF;
+  --pilha-agenda: #EEEAF7;
+  --pilha-emails: #6E56C9;
+  --pilha-mensagens: #D9D3EA;
+
+  /* Medidas */
+  --margem: clamp(1.25rem, 4vw, 3.5rem);
+  --espaco-secao: clamp(6rem, 14vw, 12rem);
+  --largura-texto: 36rem;
+
+  --fonte: "Archivo", system-ui, sans-serif;
+}
+
+/* As cores abaixo mudam quando a página passa de uma seção escura
+   para uma clara. Registrá-las com @property faz a troca acontecer
+   aos poucos (com transição) em vez de piscar. */
+@property --fundo {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #100E17;
+}
+
+@property --texto {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #EEEAF7;
+}
+
+@property --apagado {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #9C96AE;
+}
+
+@property --linha {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2E2940;
+}
+
+@property --realce {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #B69CFF;
+}
+
+
+/* ---------- 2. Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  --fundo: var(--cor-noite);
+  --texto: var(--cor-gelo);
+  --apagado: #9C96AE;
+  --linha: #2E2940;
+  --realce: var(--cor-lilas-claro);
+
+  margin: 0;
+  background-color: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: 1.125rem;
+  font-stretch: 100%;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  transition:
+    --fundo 0.8s ease,
+    --texto 0.8s ease,
+    --apagado 0.8s ease,
+    --linha 0.8s ease,
+    --realce 0.8s ease;
+}
+
+body[data-tema="claro"] {
+  --fundo: var(--cor-nevoa);
+  --texto: var(--cor-tinta);
+  --apagado: #625C74;
+  --linha: #CFC8DE;
+  --realce: #6E56C9;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cor-lilas);
+  outline-offset: 3px;
+}
+
+::selection {
+  background-color: var(--cor-lilas);
+  color: var(--cor-noite);
+}
+
+/* Texto que só leitores de tela anunciam */
+.somente-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pular {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background-color: var(--cor-gelo);
+  color: var(--cor-noite);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.pular:focus {
+  transform: none;
+}
+
+/* Ajustes pedidos pela biblioteca de rolagem suave (Lenis) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+
+/* ---------- 3. Peças que se repetem ---------- */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-stretch: 105%;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.botao:hover {
+  background-color: var(--texto);
+  border-color: var(--texto);
+  color: var(--fundo);
+}
+
+.botao--cheio {
+  background-color: var(--texto);
+  border-color: var(--texto);
+  color: var(--fundo);
+}
+
+.botao--cheio:hover {
+  background-color: var(--cor-lilas-claro);
+  border-color: var(--cor-lilas-claro);
+  color: var(--cor-noite);
+}
+
+.titulo-secao {
+  font-size: clamp(2.25rem, 6.4vw, 5.5rem);
+  font-weight: 720;
+  font-stretch: 125%;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.etiqueta {
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+
+/* ---------- 4a. Cabeçalho ---------- */
+
+/* "difference" inverte a cor do texto conforme o que está atrás:
+   fica claro sobre o fundo escuro e escuro sobre o fundo claro. */
+.cabecalho {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1.25rem var(--margem);
+  color: #FFFFFF;
+  mix-blend-mode: difference;
+}
+
+.cabecalho__marca {
+  font-size: 1rem;
+  font-weight: 700;
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.cabecalho__menu {
+  display: flex;
+  gap: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+.cabecalho__link {
+  position: relative;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.cabecalho__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.2rem;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s ease;
+}
+
+.cabecalho__link:hover::after,
+.cabecalho__link[aria-current="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.cabecalho__botao {
+  display: none;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.menu-celular {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6rem var(--margem) var(--margem);
+  background-color: var(--cor-noite);
+  color: var(--cor-gelo);
+}
+
+.menu-celular__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.menu-celular__link {
+  font-size: clamp(2.5rem, 12vw, 4rem);
+  font-weight: 700;
+  font-stretch: 120%;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.menu-celular__fechar {
+  align-self: flex-start;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+/* ---------- 4b. Abertura ---------- */
+
+/* A abertura é sempre escura, não importa a seção que esteja ativa. */
+.abertura {
+  --fundo: var(--cor-noite);
+  --texto: var(--cor-gelo);
+  --apagado: #9C96AE;
+
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 55% 35%, rgba(139, 108, 240, 0.16), transparent 70%),
+    var(--cor-noite);
+  color: var(--texto);
+}
+
+.abertura__cena {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sombra em cima e embaixo, para o texto ler bem sobre os cartões */
+.abertura::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to top, rgba(16, 14, 23, 0.92), rgba(16, 14, 23, 0.55) 24%, transparent 50%),
+    linear-gradient(to bottom, rgba(16, 14, 23, 0.75), transparent 20%);
+  pointer-events: none;
+}
+
+.abertura__rotulos {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.abertura__rotulo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-stretch: 115%;
+  color: var(--cor-lavanda);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.abertura__conteudo {
+  position: absolute;
+  z-index: 2;
+  left: var(--margem);
+  right: var(--margem);
+  bottom: clamp(1rem, 3vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.abertura__intro {
+  align-self: flex-end;
+  width: min(100%, 24rem);
+  margin-bottom: clamp(1.5rem, 4vw, 3rem);
+  pointer-events: auto;
+}
+
+.abertura__funcao {
+  color: var(--cor-lilas-claro);
+  font-size: 1rem;
+  font-weight: 600;
+  font-stretch: 112%;
+}
+
+.abertura__texto {
+  margin: 0.5rem 0 1.75rem;
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.abertura__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.abertura__nome {
+  --largura: 125;
+
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.2em;
+  font-size: calc((100vw - 2 * var(--margem)) / 6.25);
+  font-weight: 780;
+  font-stretch: calc(var(--largura) * 1%);
+  line-height: 0.8;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.abertura__linha {
+  display: block;
+  padding-bottom: 0.08em;
+  overflow: hidden;
+}
+
+.abertura__linha .letra {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Enquanto o JavaScript prepara a animação de entrada, o nome fica
+   escondido. Se algo der errado, a classe "liberado" (adicionada
+   depois de 2,5 s no <head>) mostra o nome de qualquer jeito. */
+.com-js:not(.liberado) .abertura__nome {
+  opacity: 0;
+}
+
+.abertura__dica {
+  position: absolute;
+  z-index: 2;
+  top: 5.5rem;
+  left: var(--margem);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--apagado);
+  font-size: 0.875rem;
+}
+
+.abertura__dica::before {
+  content: "";
+  width: 2.5rem;
+  height: 1px;
+  background-color: currentColor;
+  transform-origin: left;
+  animation: dica 2.4s ease-in-out infinite;
+}
+
+@keyframes dica {
+  0% {
+    transform: scaleX(0);
+  }
+
+  50% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  51% {
+    transform-origin: right;
+  }
+
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+
+/* Sem WebGL (computador antigo ou recurso desligado) ou sem JavaScript,
+   fica só o brilho de fundo */
+.sem-js .abertura__dica,
+.abertura--sem-3d .abertura__cena,
+.abertura--sem-3d .abertura__rotulos,
+.abertura--sem-3d .abertura__dica {
+  display: none;
+}
+
+
+/* ---------- 4c. Sobre ---------- */
+
+.sobre {
+  padding: var(--espaco-secao) var(--margem);
+}
+
+.sobre__declaracao {
+  max-width: 22em;
+  font-size: clamp(1.75rem, 4.2vw, 3.75rem);
+  font-weight: 560;
+  font-stretch: 108%;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.sobre__declaracao .palavra {
+  display: inline-block;
+}
+
+.sobre__grade {
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) minmax(0, var(--largura-texto));
+  justify-content: space-between;
+  align-items: end;
+  gap: clamp(2rem, 6vw, 6rem);
+  margin-top: clamp(4rem, 10vw, 8rem);
+}
+
+.sobre__foto img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.sobre__texto p + p {
+  margin-top: 1.25em;
+}
+
+
+/* ---------- 4d. Projeto publicado ---------- */
+
+.projeto {
+  padding: 0 var(--margem) var(--espaco-secao);
+}
+
+.projeto__cabecalho {
+  display: grid;
+  gap: 2rem;
+  padding-top: clamp(2rem, 6vw, 4rem);
+  border-top: 1px solid var(--linha);
+}
+
+.projeto__resumo {
+  max-width: var(--largura-texto);
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.5;
+}
+
+.projeto__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.projeto__vitrine {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(3rem, 8vw, 6rem);
+}
+
+/* A moldura acompanha a rolagem (sticky) enquanto os passos
+   passam ao lado. A imagem troca conforme o passo ativo. */
+.projeto__tela {
+  position: sticky;
+  top: 15vh;
+  display: grid;
+  height: 70vh;
+  padding: clamp(1rem, 2vw, 1.75rem);
+  border-radius: 14px;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 1px var(--linha);
+}
+
+.projeto__imagem {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: translateY(1.5rem) scale(0.98);
+  transition:
+    opacity 0.6s ease,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.projeto__imagem--ativa {
+  opacity: 1;
+  transform: none;
+}
+
+.projeto__passos {
+  counter-reset: passo;
+}
+
+.passo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 70vh;
+  counter-increment: passo;
+  transition: opacity 0.5s ease;
+}
+
+/* Com JavaScript, só o passo que está no meio da tela fica aceso */
+.com-js .passo {
+  opacity: 0.3;
+}
+
+.com-js .passo--ativo {
+  opacity: 1;
+}
+
+.passo::before {
+  content: counter(passo);
+  margin-bottom: 1rem;
+  color: var(--realce);
+  font-size: 1rem;
+  font-weight: 700;
+  font-stretch: 125%;
+}
+
+.passo__titulo {
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-weight: 700;
+  font-stretch: 118%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.passo__texto {
+  max-width: 28rem;
+  margin-top: 1rem;
+}
+
+.passo__imagem {
+  display: none;
+}
+
+.projeto__ficha {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+  margin-top: clamp(3rem, 8vw, 6rem);
+}
+
+.projeto__item {
+  padding-top: 1rem;
+  border-top: 1px solid var(--linha);
+}
+
+.projeto__item dt {
+  color: var(--apagado);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.projeto__item dd {
+  margin-top: 0.35rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+
+/* ---------- 4e. Em construção ---------- */
+
+.estudos__palco {
+  display: flex;
+  align-items: center;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.estudos__trilho {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(2rem, 4vw, 4rem);
+  padding: 0 var(--margem);
+  will-change: transform;
+}
+
+.estudos__intro {
+  display: flex;
+  flex: 0 0 min(30rem, 36vw);
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.estudos__texto {
+  max-width: 22rem;
+  color: var(--apagado);
+}
+
+.estudo {
+  display: flex;
+  flex: 0 0 min(28rem, 34vw);
+  flex-direction: column;
+  min-height: min(26rem, 58vh);
+  padding-top: 1.75rem;
+  border-top: 3px solid var(--cor-pilha, var(--cor-lilas));
+}
+
+.estudo__titulo {
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-weight: 700;
+  font-stretch: 118%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.estudo__texto {
+  margin-top: 1.25rem;
+  color: var(--apagado);
+}
+
+.estudo__aprendendo {
+  margin-top: auto;
+  padding-top: 2rem;
+}
+
+.estudo__subtitulo {
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+
+/* ---------- 4f. Para pequenos negócios ---------- */
+
+.negocios {
+  padding: var(--espaco-secao) var(--margem);
+}
+
+.negocios__chamada {
+  max-width: 30rem;
+  margin-top: 2rem;
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  line-height: 1.35;
+}
+
+.negocios__tabela {
+  margin: clamp(3rem, 7vw, 5rem) 0 3rem;
+}
+
+.negocios__cabeca,
+.negocios__linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.negocios__cabeca {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--linha);
+  color: var(--apagado);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.negocios__linha {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--linha);
+  font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+  line-height: 1.35;
+}
+
+.negocios__antes {
+  color: var(--apagado);
+  text-decoration: line-through;
+  text-decoration-color: var(--cor-lilas);
+  text-decoration-thickness: 2px;
+}
+
+/* O JavaScript adiciona "--animar" ao carregar e "--feita" quando a
+   lista aparece na tela: aí cada linha é riscada e a solução surge. */
+.negocios__lista--animar .negocios__antes {
+  transition: text-decoration-color 0.5s ease calc(var(--i) * 140ms);
+}
+
+.negocios__lista--animar .negocios__depois {
+  transition:
+    opacity 0.6s ease calc(var(--i) * 140ms + 250ms),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 140ms + 250ms);
+}
+
+.negocios__lista--animar:not(.negocios__lista--feita) .negocios__antes {
+  text-decoration-color: transparent;
+}
+
+.negocios__lista--animar:not(.negocios__lista--feita) .negocios__depois {
+  opacity: 0;
+  transform: translateX(-1rem);
+}
+
+
+/* ---------- 4g. Currículo ---------- */
+
+.curriculo {
+  padding: var(--espaco-secao) var(--margem);
+}
+
+.curriculo__grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(3rem, 6vw, 5rem) clamp(2rem, 6vw, 6rem);
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+.curriculo__bloco {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linha);
+}
+
+.curriculo__titulo {
+  margin-bottom: 1.5rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-stretch: 118%;
+}
+
+.curriculo__item + .curriculo__item {
+  margin-top: 1.5rem;
+}
+
+.curriculo__item strong {
+  display: block;
+  font-weight: 600;
+}
+
+.curriculo__item span {
+  display: block;
+  max-width: 32rem;
+  margin-top: 0.25rem;
+  color: var(--apagado);
+}
+
+
+/* ---------- 4h. Contato e rodapé ---------- */
+
+.contato {
+  padding: var(--espaco-secao) var(--margem);
+}
+
+.contato__titulo {
+  --largura: 125;
+
+  font-size: clamp(3rem, 11vw, 12rem);
+  font-weight: 780;
+  font-stretch: calc(var(--largura) * 1%);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+.contato__texto {
+  max-width: 30rem;
+  margin-top: 2.5rem;
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  line-height: 1.45;
+}
+
+.contato__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  margin-top: 3rem;
+}
+
+.contato__link {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 650;
+  font-stretch: 115%;
+  text-decoration: underline;
+  text-decoration-color: var(--cor-lilas);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  transition: color 0.3s ease;
+}
+
+.contato__link:hover {
+  color: var(--cor-lilas-claro);
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem var(--margem);
+  border-top: 1px solid var(--linha);
+  color: var(--apagado);
+  font-size: 0.875rem;
+}
+
+.rodape__link {
+  text-decoration-color: var(--linha);
+  text-underline-offset: 0.25em;
+}
+
+
+/* ---------- 5. Tablet ---------- */
+
+@media (max-width: 1024px) {
+
+  .projeto__ficha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .estudos__intro {
+    flex-basis: min(26rem, 50vw);
+  }
+
+  .estudo {
+    flex-basis: min(26rem, 56vw);
+  }
+}
+
+
+/* ---------- 5. Celular ---------- */
+
+@media (max-width: 760px) {
+
+  body {
+    font-size: 1rem;
+  }
+
+  .cabecalho__menu {
+    display: none;
+  }
+
+  .cabecalho__botao {
+    display: block;
+  }
+
+  /* Abertura: nome em duas linhas, cena 3D na metade de cima */
+  .abertura__intro {
+    align-self: stretch;
+    width: 100%;
+  }
+
+  .abertura__nome {
+    flex-direction: column;
+    font-size: calc((100vw - 2 * var(--margem)) / 3.85);
+  }
+
+  .abertura__dica {
+    top: 4.5rem;
+  }
+
+  .abertura__rotulo {
+    font-size: 0.6875rem;
+    font-stretch: 100%;
+  }
+
+  /* Sobre */
+  .sobre__grade {
+    grid-template-columns: 1fr;
+  }
+
+  .sobre__foto {
+    max-width: 20rem;
+  }
+
+  /* Projeto: sem moldura fixa; cada passo mostra a própria imagem */
+  .projeto__vitrine {
+    grid-template-columns: 1fr;
+  }
+
+  .projeto__tela {
+    display: none;
+  }
+
+  .passo,
+  .com-js .passo {
+    min-height: 0;
+    opacity: 1;
+  }
+
+  .passo + .passo {
+    margin-top: 3.5rem;
+  }
+
+  .passo__imagem {
+    display: block;
+    width: 100%;
+    margin-top: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--linha);
+  }
+
+  .projeto__ficha {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  /* Em construção: um projeto embaixo do outro */
+  .estudos {
+    padding: var(--espaco-secao) 0;
+  }
+
+  .estudos__palco {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+
+  .estudos__trilho {
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+
+  .estudos__intro,
+  .estudo {
+    flex: none;
+    min-height: 0;
+  }
+
+  .estudo__aprendendo {
+    margin-top: 0;
+  }
+
+  /* Pequenos negócios: a solução fica embaixo do problema */
+  .negocios__cabeca {
+    display: none;
+  }
+
+  .negocios__linha {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  /* Currículo */
+  .curriculo__grade {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ---------- 6. Menos movimento ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+  /* A cena fica parada, então a dica de rolar não faz sentido */
+  .abertura__dica {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
