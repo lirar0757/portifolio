@@ -990,6 +990,34 @@ html.lenis body {
   font-stretch: 118%;
 }
 
+/* Certificados ocupam a largura toda, em duas colunas */
+.curriculo__bloco--largo {
+  grid-column: 1 / -1;
+}
+
+.certificados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem clamp(2rem, 6vw, 6rem);
+}
+
+.certificado {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--cor-lilas);
+}
+
+.certificado__nome {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.certificado__detalhe {
+  color: var(--apagado);
+}
+
 .curriculo__item + .curriculo__item {
   margin-top: 1.5rem;
 }
@@ -1202,6 +1230,10 @@ html.lenis body {
 
   /* Currículo */
   .curriculo__grade {
+    grid-template-columns: 1fr;
+  }
+
+  .certificados {
     grid-template-columns: 1fr;
   }
 }

@@ -551,6 +551,26 @@ function iniciarCurriculo() {
     });
   }
 
+  // Certificados: cada um chega de um lado, meio torto, e se encaixa
+  for (const [indice, certificado] of $$(".certificado").entries()) {
+    gsap.fromTo(certificado, {
+      x: indice % 2 ? 120 : -120,
+      rotation: indice % 2 ? 4 : -4,
+      opacity: 0,
+    }, {
+      x: 0,
+      rotation: 0,
+      opacity: 1,
+      ease: "none",
+      scrollTrigger: {
+        trigger: certificado,
+        start: "top 100%",
+        end: "top 72%",
+        scrub: true,
+      },
+    });
+  }
+
   // A linha de cima de cada bloco se desenha da esquerda para a direita
   for (const bloco of $$(".curriculo__bloco")) {
     gsap.fromTo(bloco, { "--linha-desenhada": 0 }, {
