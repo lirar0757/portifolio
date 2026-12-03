@@ -335,9 +335,16 @@ export function criarCena(canvas, { rotulos = [], parada = false } = {}) {
     const segundos = tempo / 1000;
     const balanco = parada ? 0 : 1;
 
-    // A câmera segue o mouse devagar
-    cameraX += (ponteiroX * 0.8 - cameraX) * 0.04;
-    cameraY += (ponteiroY * 0.5 - cameraY) * 0.04;
+    // O mouse puxa a cena: a câmera anda para o lado do ponteiro e o
+    // conjunto de cartões gira na direção dele. Com tudo arrumado, o
+    // efeito fica mais fraco, para as pilhas não saírem do lugar.
+    const forca = 1 - progresso * 0.7;
+
+    cameraX += (ponteiroX * 2.6 * forca - cameraX) * 0.06;
+    cameraY += (ponteiroY * 1.5 * forca - cameraY) * 0.06;
+
+    cartoes.rotation.y += (ponteiroX * 0.35 * (1 - progresso) - cartoes.rotation.y) * 0.06;
+    cartoes.rotation.x += (-ponteiroY * 0.22 * (1 - progresso) - cartoes.rotation.x) * 0.06;
 
     camera.position.x = cameraX;
     camera.position.y = cameraY;

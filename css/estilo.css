@@ -185,6 +185,11 @@ button {
   color: var(--cor-noite);
 }
 
+/* Mantém junto o que não pode quebrar no meio, como "e-mail" */
+.sem-quebra {
+  white-space: nowrap;
+}
+
 /* Texto que só leitores de tela anunciam */
 .somente-leitor {
   position: absolute;
@@ -514,7 +519,7 @@ html.lenis body {
 .abertura__intro {
   align-self: flex-end;
   width: min(100%, 24rem);
-  margin-bottom: clamp(1.5rem, 4vw, 3rem);
+  margin-bottom: clamp(0.75rem, 1.6vw, 1.5rem);
   pointer-events: auto;
 }
 
@@ -542,9 +547,13 @@ html.lenis body {
   --largura: 125;
 
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   column-gap: 0.2em;
-  font-size: calc((100vw - 2 * var(--margem)) / 6.25);
+
+  /* Ocupa a largura da tela, mas nunca mais que 1/4 da altura:
+     em telas largas e baixas, o nome não empurra o texto para o menu */
+  font-size: min(calc((100vw - 2 * var(--margem)) / 6.4), 25vh);
+  font-size: min(calc((100vw - 2 * var(--margem)) / 6.4), 25svh);
   font-weight: 780;
   font-stretch: calc(var(--largura) * 1%);
   line-height: 0.8;
@@ -643,9 +652,9 @@ html.lenis body {
 .sobre__grade {
   display: grid;
   grid-template-columns: minmax(0, 26rem) minmax(0, var(--largura-texto));
-  justify-content: space-between;
+  justify-content: start;
   align-items: end;
-  gap: clamp(2rem, 6vw, 6rem);
+  gap: clamp(2rem, 5vw, 5rem);
   margin-top: clamp(4rem, 10vw, 8rem);
 }
 
@@ -733,6 +742,8 @@ html.lenis body {
   position: sticky;
   top: 15vh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   height: 70vh;
   padding: clamp(1rem, 2vw, 1.75rem);
   overflow: hidden;
@@ -747,6 +758,7 @@ html.lenis body {
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
+  min-height: 0;
   object-fit: contain;
   opacity: 0;
   transform: translateY(24%) rotate(4deg) scale(0.94);
@@ -851,7 +863,10 @@ html.lenis body {
   display: flex;
   align-items: stretch;
   gap: clamp(2rem, 4vw, 4rem);
-  padding: 0 var(--margem);
+
+  /* A folga à direita deixa o último projeto chegar perto do meio da
+     tela, onde ele termina de se endireitar, como os outros */
+  padding: 0 28vw 0 var(--margem);
   will-change: transform;
 }
 
@@ -1173,6 +1188,10 @@ html.lenis body {
     font-size: calc((100vw - 2 * var(--margem)) / 3.85);
   }
 
+  .abertura__intro {
+    margin-bottom: 1.25rem;
+  }
+
   .abertura__dica {
     top: 4.5rem;
   }
@@ -1237,6 +1256,7 @@ html.lenis body {
   .estudos__trilho {
     flex-direction: column;
     gap: 3.5rem;
+    padding: 0 var(--margem);
   }
 
   .estudos__intro,

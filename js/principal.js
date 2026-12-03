@@ -93,7 +93,6 @@ function iniciarRolagem() {
 
   const rolagem = new Lenis({
     lerp: 0.09,
-    anchors: true,
     autoRaf: false,
   });
 
@@ -103,6 +102,47 @@ function iniciarRolagem() {
   gsap.ticker.lagSmoothing(0);
 
   return rolagem;
+}
+
+
+/* ---------- Links para as seções ---------- */
+
+// As seções que travam na tela (abertura e "Em construção") ficam dentro
+// de uma caixa extra criada pelo ScrollTrigger (".pin-spacer"). Depois de
+// passar por elas, a seção em si fica no FIM dessa caixa. Por isso os
+// links miram a caixa, e "#inicio" vai sempre para o topo da página,
+// com os cartões ainda bagunçados.
+function iniciarLinks(rolagem) {
+  document.addEventListener("click", (evento) => {
+    const link = evento.target.closest('a[href^="#"]');
+
+    if (!link || link.hash.length < 2) {
+      return;
+    }
+
+    const alvo = document.querySelector(link.hash);
+
+    if (!alvo) {
+      return;
+    }
+
+    evento.preventDefault();
+
+    const destino = link.hash === "#inicio" ? 0 : (alvo.closest(".pin-spacer") || alvo);
+
+    if (rolagem) {
+      rolagem.scrollTo(destino, { duration: 1.4 });
+    } else if (destino === 0) {
+      window.scrollTo({ top: 0, behavior: menosMovimento ? "auto" : "smooth" });
+    } else {
+      destino.scrollIntoView({ behavior: menosMovimento ? "auto" : "smooth" });
+    }
+
+    // Leva o foco do teclado junto, sem rolar de novo
+    alvo.setAttribute("tabindex", "-1");
+    alvo.focus({ preventScroll: true });
+    history.replaceState(null, "", link.hash);
+  });
 }
 
 
@@ -393,7 +433,7 @@ function iniciarEstudos(midias) {
           trigger: cartao,
           containerAnimation: movimento,
           start: "left 105%",
-          end: "left 60%",
+          end: "left 62%",
           scrub: true,
         },
       });
@@ -657,6 +697,7 @@ function iniciar() {
   const midias = gsap.matchMedia();
 
   iniciarMenu({ rolagem });
+  iniciarLinks(rolagem);
   iniciarAbertura();
   iniciarProjeto(midias);
 
