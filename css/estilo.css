@@ -160,6 +160,12 @@ img {
   height: auto;
 }
 
+/* As peças que voam até o lugar não podem criar rolagem para o lado.
+   "clip" corta sem atrapalhar o position: sticky. */
+main {
+  overflow-x: clip;
+}
+
 a {
   color: inherit;
 }
@@ -266,6 +272,20 @@ html.lenis body {
   line-height: 0.95;
   letter-spacing: -0.03em;
   text-wrap: balance;
+}
+
+/* Cada palavra do título sobe de trás de uma "janela" (máscara).
+   O espaço extra em cima e embaixo evita cortar acentos e o "ç". */
+.mascara {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.12em 0 0.16em;
+  margin: -0.12em 0 -0.16em;
+}
+
+.mascara .palavra {
+  display: inline-block;
 }
 
 .etiquetas {
@@ -598,11 +618,45 @@ html.lenis body {
   margin-top: clamp(4rem, 10vw, 8rem);
 }
 
+.sobre__foto {
+  position: relative;
+}
+
 .sobre__foto img {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border-radius: 2px;
+}
+
+/* O JavaScript monta a foto com 30 peças (5 colunas x 6 linhas).
+   A <img> continua lá, invisível, para leitores de tela e para o tamanho. */
+.mosaico {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+}
+
+.mosaico__peca {
+  display: block;
+  width: calc(100% + 1px);
+  height: calc(100% + 1px);
+  background-repeat: no-repeat;
+  will-change: transform;
+}
+
+.sobre__foto--mosaico img {
+  opacity: 0;
+}
+
+.sobre__foto--pronta img {
+  opacity: 1;
+}
+
+.sobre__foto--pronta .mosaico {
+  visibility: hidden;
 }
 
 .sobre__texto p + p {
@@ -650,21 +704,28 @@ html.lenis body {
   display: grid;
   height: 70vh;
   padding: clamp(1rem, 2vw, 1.75rem);
+  overflow: hidden;
   border-radius: 14px;
   background-color: #FFFFFF;
   box-shadow: 0 0 0 1px var(--linha);
 }
 
+/* As imagens funcionam como uma pilha de cartões: a nova sobe de
+   baixo, meio torta, e se endireita; a anterior recua para o fundo. */
 .projeto__imagem {
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
   object-fit: contain;
   opacity: 0;
-  transform: translateY(1.5rem) scale(0.98);
+  transform: translateY(24%) rotate(4deg) scale(0.94);
   transition:
-    opacity 0.6s ease,
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.5s ease,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.projeto__imagem--anterior {
+  transform: translateY(-8%) scale(0.86);
 }
 
 .projeto__imagem--ativa {
@@ -777,12 +838,26 @@ html.lenis body {
 }
 
 .estudo {
+  position: relative;
   display: flex;
   flex: 0 0 min(28rem, 34vw);
   flex-direction: column;
   min-height: min(26rem, 58vh);
   padding-top: 1.75rem;
-  border-top: 3px solid var(--cor-pilha, var(--cor-lilas));
+}
+
+/* Barra com a cor da pilha ligada ao projeto. "--barra" vai de 0 a 1
+   enquanto o cartão chega, e a barra se desenha da esquerda. */
+.estudo::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: var(--cor-pilha, var(--cor-lilas));
+  transform: scaleX(var(--barra, 1));
+  transform-origin: left;
 }
 
 .estudo__titulo {
@@ -892,8 +967,20 @@ html.lenis body {
 }
 
 .curriculo__bloco {
+  position: relative;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--linha);
+}
+
+.curriculo__bloco::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--linha);
+  transform: scaleX(var(--linha-desenhada, 1));
+  transform-origin: left;
 }
 
 .curriculo__titulo {

@@ -50,6 +50,18 @@ function separarLetras(elemento) {
   });
 }
 
+// Sorteio com semente: as peças se espalham sempre do mesmo jeito.
+// sortear(-50, 50) → um número entre -50 e 50
+function criarSorteio(semente) {
+  return function sortear(minimo = 0, maximo = 1) {
+    semente = (semente * 16807) % 2147483647;
+
+    return minimo + ((semente - 1) / 2147483646) * (maximo - minimo);
+  };
+}
+
+const sortear = criarSorteio(757);
+
 // Mesma ideia, mas por palavra, mantendo os espaços entre elas
 function separarPalavras(elemento) {
   const palavras = elemento.textContent.trim().split(/\s+/);
@@ -233,6 +245,8 @@ function iniciarProjeto(midias) {
   const passos = $$(".passo");
   const imagens = $$(".projeto__imagem");
 
+  // A imagem do passo ativo entra por cima; as anteriores
+  // recuam para trás, como cartões numa pilha.
   function ativarPasso(indiceAtivo) {
     passos.forEach((passo, indice) => {
       passo.classList.toggle("passo--ativo", indice === indiceAtivo);
@@ -240,6 +254,7 @@ function iniciarProjeto(midias) {
 
     imagens.forEach((imagem, indice) => {
       imagem.classList.toggle("projeto__imagem--ativa", indice === indiceAtivo);
+      imagem.classList.toggle("projeto__imagem--anterior", indice < indiceAtivo);
     });
   }
 
@@ -258,6 +273,74 @@ function iniciarProjeto(midias) {
       });
     });
   });
+
+  if (menosMovimento) {
+    return;
+  }
+
+  // Computador: a moldura chega deitada e vai se endireitando
+  midias.add("(min-width: 761px)", () => {
+    gsap.fromTo(".projeto__tela", {
+      rotateX: 30,
+      y: 90,
+      scale: 0.86,
+      transformPerspective: 1400,
+      transformOrigin: "50% 100%",
+    }, {
+      rotateX: 0,
+      y: 0,
+      scale: 1,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".projeto__vitrine",
+        start: "top 92%",
+        end: "top 25%",
+        scrub: true,
+      },
+    });
+  });
+
+  // Celular: cada imagem chega do mesmo jeito, uma por vez
+  midias.add("(max-width: 760px)", () => {
+    for (const imagem of $$(".passo__imagem")) {
+      gsap.fromTo(imagem, {
+        rotateX: 28,
+        y: 90,
+        scale: 0.88,
+        transformPerspective: 900,
+        transformOrigin: "50% 100%",
+      }, {
+        rotateX: 0,
+        y: 0,
+        scale: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: imagem,
+          start: "top bottom",
+          end: "top 50%",
+          scrub: true,
+        },
+      });
+    }
+  });
+
+  // Ficha técnica: os itens começam desalinhados e se alinham
+  const desalinhamento = [70, -10, 110, 30];
+
+  gsap.fromTo(".projeto__item", {
+    y: (indice) => desalinhamento[indice % desalinhamento.length],
+    opacity: 0,
+  }, {
+    y: 0,
+    opacity: 1,
+    ease: "none",
+    scrollTrigger: {
+      trigger: ".projeto__ficha",
+      start: "top 98%",
+      end: "top 62%",
+      scrub: true,
+    },
+  });
 }
 
 
@@ -266,11 +349,29 @@ function iniciarProjeto(midias) {
 function iniciarEstudos(midias) {
   const secao = $(".estudos");
   const trilho = $(".estudos__trilho");
+  const cartoes = $$(".estudo");
+
+  // Cada cartão chega torto e se endireita ao entrar na tela,
+  // enquanto a barra colorida de cima se desenha.
+  const torto = (indice) => ({
+    y: 140,
+    rotation: indice % 2 ? 7 : -6,
+    opacity: 0.25,
+    "--barra": 0,
+  });
+
+  const alinhado = {
+    y: 0,
+    rotation: 0,
+    opacity: 1,
+    "--barra": 1,
+    ease: "none",
+  };
 
   midias.add("(min-width: 761px)", () => {
     const distancia = () => Math.max(0, trilho.scrollWidth - window.innerWidth);
 
-    gsap.to(trilho, {
+    const movimento = gsap.to(trilho, {
       x: () => -distancia(),
       ease: "none",
       scrollTrigger: {
@@ -281,6 +382,35 @@ function iniciarEstudos(midias) {
         scrub: 0.8,
         invalidateOnRefresh: true,
       },
+    });
+
+    // "containerAnimation": as posições são medidas no trilho que anda
+    // para o lado, e não na rolagem para baixo.
+    cartoes.forEach((cartao, indice) => {
+      gsap.fromTo(cartao, torto(indice), {
+        ...alinhado,
+        scrollTrigger: {
+          trigger: cartao,
+          containerAnimation: movimento,
+          start: "left 105%",
+          end: "left 60%",
+          scrub: true,
+        },
+      });
+    });
+  });
+
+  midias.add("(max-width: 760px)", () => {
+    cartoes.forEach((cartao, indice) => {
+      gsap.fromTo(cartao, torto(indice), {
+        ...alinhado,
+        scrollTrigger: {
+          trigger: cartao,
+          start: "top 100%",
+          end: "top 60%",
+          scrub: true,
+        },
+      });
     });
   });
 }
@@ -299,6 +429,141 @@ function iniciarNegocios() {
     once: true,
     onEnter: () => lista.classList.add("negocios__lista--feita"),
   });
+}
+
+
+/* ---------- Títulos: as palavras sobem de trás de uma máscara ---------- */
+
+function iniciarTitulos() {
+  for (const titulo of $$(".titulo-secao")) {
+    const palavras = separarPalavras(titulo);
+
+    // Cada palavra ganha uma "janela" que esconde o que está fora dela
+    for (const palavra of palavras) {
+      const mascara = document.createElement("span");
+
+      mascara.className = "mascara";
+      palavra.replaceWith(mascara);
+      mascara.append(palavra);
+    }
+
+    gsap.from(palavras, {
+      yPercent: 110,
+      duration: 1.1,
+      ease: "power4.out",
+      stagger: 0.07,
+      scrollTrigger: {
+        trigger: titulo,
+        start: "top 88%",
+        once: true,
+      },
+    });
+  }
+}
+
+
+/* ---------- Sobre: a foto se monta a partir de peças espalhadas ---------- */
+
+function iniciarFoto() {
+  const figura = $(".sobre__foto");
+  const imagem = $("img", figura);
+  const colunas = 5;
+  const linhas = 6;
+
+  const mosaico = document.createElement("div");
+  mosaico.className = "mosaico";
+  mosaico.setAttribute("aria-hidden", "true");
+
+  // Cada peça mostra um pedaço da mesma foto, como um quebra-cabeça
+  for (let linha = 0; linha < linhas; linha++) {
+    for (let coluna = 0; coluna < colunas; coluna++) {
+      const peca = document.createElement("span");
+
+      peca.className = "mosaico__peca";
+      peca.style.backgroundImage = `url("${imagem.getAttribute("src")}")`;
+      peca.style.backgroundSize = `${colunas * 100}% ${linhas * 100}%`;
+      peca.style.backgroundPosition = `${(coluna / (colunas - 1)) * 100}% ${(linha / (linhas - 1)) * 100}%`;
+
+      mosaico.append(peca);
+    }
+  }
+
+  figura.append(mosaico);
+  figura.classList.add("sobre__foto--mosaico");
+
+  gsap.fromTo(mosaico.children, {
+    x: () => sortear(-260, 260),
+    y: () => sortear(-120, 320),
+    rotation: () => sortear(-50, 50),
+    scale: () => sortear(0.4, 0.85),
+    opacity: 0,
+  }, {
+    x: 0,
+    y: 0,
+    rotation: 0,
+    scale: 1,
+    opacity: 1,
+    ease: "power2.out",
+    stagger: {
+      each: 0.025,
+      from: "random",
+    },
+    scrollTrigger: {
+      trigger: figura,
+      start: "top 100%",
+      end: "center 50%",
+      scrub: 1,
+    },
+
+    // Com todas as peças no lugar, mostra a foto inteira (sem emendas)
+    onUpdate() {
+      figura.classList.toggle("sobre__foto--pronta", this.progress() > 0.999);
+    },
+  });
+}
+
+
+/* ---------- Currículo: as etiquetas caem no lugar ---------- */
+
+function iniciarCurriculo() {
+  for (const lista of $$(".curriculo .etiquetas")) {
+    gsap.fromTo(lista.children, {
+      x: () => sortear(-180, 180),
+      y: () => sortear(60, 220),
+      rotation: () => sortear(-40, 40),
+      opacity: 0,
+    }, {
+      x: 0,
+      y: 0,
+      rotation: 0,
+      opacity: 1,
+      ease: "power2.out",
+      stagger: {
+        each: 0.04,
+        from: "random",
+      },
+      scrollTrigger: {
+        trigger: lista,
+        start: "top 100%",
+        end: "top 65%",
+        scrub: 1,
+      },
+    });
+  }
+
+  // A linha de cima de cada bloco se desenha da esquerda para a direita
+  for (const bloco of $$(".curriculo__bloco")) {
+    gsap.fromTo(bloco, { "--linha-desenhada": 0 }, {
+      "--linha-desenhada": 1,
+      ease: "none",
+      scrollTrigger: {
+        trigger: bloco,
+        start: "top 95%",
+        end: "top 70%",
+        scrub: true,
+      },
+    });
+  }
 }
 
 
@@ -376,9 +641,12 @@ function iniciar() {
   iniciarProjeto(midias);
 
   if (!menosMovimento) {
+    iniciarTitulos();
     iniciarSobre();
+    iniciarFoto();
     iniciarEstudos(midias);
     iniciarNegocios();
+    iniciarCurriculo();
     iniciarContato();
   }
 
