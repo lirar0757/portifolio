@@ -302,6 +302,37 @@ html.lenis body {
   line-height: 1.5;
 }
 
+/* Etiqueta com o símbolo da tecnologia na frente do nome */
+.etiqueta--icone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.95rem 0.45rem 0.75rem;
+  font-size: 0.9375rem;
+  transition: border-color 0.3s ease;
+}
+
+.etiqueta__icone {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentColor;
+  transition:
+    fill 0.3s ease,
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Ao passar o mouse, o símbolo ganha a cor da tecnologia e dá um pulinho.
+   (A etiqueta em si não se mexe: quem move ela é a animação de rolagem.) */
+.etiqueta--icone:hover {
+  border-color: var(--marca, var(--texto));
+}
+
+.etiqueta--icone:hover .etiqueta__icone {
+  fill: var(--marca, currentColor);
+  transform: scale(1.15) rotate(-6deg);
+}
+
 
 /* ---------- 4a. Cabeçalho ---------- */
 

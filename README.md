@@ -55,6 +55,7 @@ A abertura conta a ideia do meu trabalho: centenas de cartões começam espalhad
 │   └── menu.js             → menu do celular
 ├── assets/
 │   ├── fontes/             → fonte Archivo
+│   ├── icones/             → símbolos das tecnologias (um arquivo só, com todos)
 │   └── imagens/            → foto, telas do Organizador e prévias
 ├── vendor/                 → bibliotecas (Three.js, GSAP, ScrollTrigger, Lenis)
 └── README.md
@@ -84,4 +85,4 @@ Você pode acessar o site aqui:
 
 ---
 
-Three.js e Lenis estão sob licença MIT; GSAP, sob a [licença padrão da GreenSock](https://gsap.com/standard-license) (gratuita); Archivo, sob a SIL Open Font License.
+Three.js e Lenis estão sob licença MIT; GSAP, sob a [licença padrão da GreenSock](https://gsap.com/standard-license) (gratuita); Archivo, sob a SIL Open Font License. Os símbolos das tecnologias vêm do [Simple Icons](https://simpleicons.org) (CC0); o do Git é de Jason Long (CC BY 3.0). As marcas pertencem aos seus donos.
