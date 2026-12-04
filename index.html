@@ -172,49 +172,68 @@
         </div>
       </div>
 
+      <!-- As telas do Organizador, uma por passo. Com JavaScript, os
+           cartões viram as faces de um globo que gira com a rolagem: a tela
+           atual vai para trás e a próxima sobe de baixo. Sem JavaScript
+           (ou com "menos movimento"), aparecem um embaixo do outro. -->
       <div class="projeto__vitrine">
-        <div class="projeto__tela" aria-hidden="true">
-          <img class="projeto__imagem projeto__imagem--ativa" src="./assets/imagens/organizador-inicio.webp" width="1400" height="859" alt="" loading="lazy">
-          <img class="projeto__imagem" src="./assets/imagens/organizador-previa.webp" width="1400" height="1224" alt="" loading="lazy">
-          <img class="projeto__imagem" src="./assets/imagens/organizador-assuntos.webp" width="1400" height="990" alt="" loading="lazy">
+        <div class="globo">
+          <ol class="globo__faces">
+            <li class="face">
+              <div class="face__tela">
+                <img src="./assets/imagens/organizador-inicio.webp" width="1400" height="859" alt="Tela inicial do Organizador de Documentos, com a escolha da pasta e das formas de separar" loading="lazy">
+              </div>
+
+              <div class="face__legenda">
+                <h3 class="face__titulo">Escolha a pasta</h3>
+
+                <p class="face__texto">
+                  Você indica a pasta que quer arrumar e decide como separar: por assunto,
+                  por tipo de arquivo ou pelos dois. Nada é mexido ainda.
+                </p>
+              </div>
+            </li>
+
+            <li class="face">
+              <div class="face__tela">
+                <img src="./assets/imagens/organizador-previa.webp" width="1400" height="1224" alt="Prévia com a lista de arquivos, o assunto escolhido, a pasta de destino e o motivo de cada escolha" loading="lazy">
+              </div>
+
+              <div class="face__legenda">
+                <h3 class="face__titulo">Confira antes de mexer</h3>
+
+                <p class="face__texto">
+                  A prévia mostra para onde vai cada arquivo e o motivo da escolha.
+                  Dá para trocar o assunto, desmarcar o que não quiser e, depois,
+                  desfazer tudo com um clique.
+                </p>
+              </div>
+            </li>
+
+            <li class="face">
+              <div class="face__tela">
+                <img src="./assets/imagens/organizador-assuntos.webp" width="1400" height="990" alt="Janela de assuntos e palavras-chave, com uma linha para cada assunto" loading="lazy">
+              </div>
+
+              <div class="face__legenda">
+                <h3 class="face__titulo">Ajuste do seu jeito</h3>
+
+                <p class="face__texto">
+                  Cada assunto tem a sua lista de palavras-chave, editável pela própria
+                  tela. O programa soma pontos pelo nome, pelo título e pelo texto de
+                  cada arquivo, e o assunto com mais pontos vence.
+                </p>
+              </div>
+            </li>
+          </ol>
         </div>
 
-        <ol class="projeto__passos">
-          <li class="passo passo--ativo">
-            <h3 class="passo__titulo">Escolha a pasta</h3>
-
-            <p class="passo__texto">
-              Você indica a pasta que quer arrumar e decide como separar: por assunto,
-              por tipo de arquivo ou pelos dois. Nada é mexido ainda.
-            </p>
-
-            <img class="passo__imagem" src="./assets/imagens/organizador-inicio.webp" width="1400" height="859" alt="Tela inicial do Organizador de Documentos, com a escolha da pasta e das formas de separar" loading="lazy">
-          </li>
-
-          <li class="passo">
-            <h3 class="passo__titulo">Confira antes de mexer</h3>
-
-            <p class="passo__texto">
-              A prévia mostra para onde vai cada arquivo e o motivo da escolha.
-              Dá para trocar o assunto, desmarcar o que não quiser e, depois,
-              desfazer tudo com um clique.
-            </p>
-
-            <img class="passo__imagem" src="./assets/imagens/organizador-previa.webp" width="1400" height="1224" alt="Prévia com a lista de arquivos, o assunto escolhido, a pasta de destino e o motivo de cada escolha" loading="lazy">
-          </li>
-
-          <li class="passo">
-            <h3 class="passo__titulo">Ajuste do seu jeito</h3>
-
-            <p class="passo__texto">
-              Cada assunto tem a sua lista de palavras-chave, editável pela própria
-              tela. O programa soma pontos pelo nome, pelo título e pelo texto de
-              cada arquivo, e o assunto com mais pontos vence.
-            </p>
-
-            <img class="passo__imagem" src="./assets/imagens/organizador-assuntos.webp" width="1400" height="990" alt="Janela de assuntos e palavras-chave, com uma linha para cada assunto" loading="lazy">
-          </li>
-        </ol>
+        <!-- Bolinhas que mostram em qual tela o globo está -->
+        <div class="globo__pontos" aria-hidden="true">
+          <span class="globo__ponto"></span>
+          <span class="globo__ponto"></span>
+          <span class="globo__ponto"></span>
+        </div>
       </div>
 
       <dl class="projeto__ficha">

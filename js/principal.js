@@ -62,6 +62,11 @@ function criarSorteio(semente) {
 
 const sortear = criarSorteio(757);
 
+// Começo e fim suaves: suavizar(0) = 0, suavizar(1) = 1
+function suavizar(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
 // Mesma ideia, mas por palavra, mantendo os espaços entre elas
 function separarPalavras(elemento) {
   const palavras = elemento.textContent.trim().split(/\s+/);
@@ -279,89 +284,103 @@ function iniciarSobre() {
 }
 
 
-/* ---------- Projeto: a imagem troca conforme o passo ---------- */
+/* ---------- Projeto: as telas giram num globo ---------- */
 
-function iniciarProjeto(midias) {
-  const passos = $$(".passo");
-  const imagens = $$(".projeto__imagem");
+// As três telas ficam em volta de um globo imaginário. A rolagem gira
+// o globo: a tela da frente sobe para o canto superior esquerdo e vai
+// para trás, enquanto a próxima nasce no canto inferior direito.
+function iniciarProjeto() {
 
-  // A imagem do passo ativo entra por cima; as anteriores
-  // recuam para trás, como cartões numa pilha.
-  function ativarPasso(indiceAtivo) {
-    passos.forEach((passo, indice) => {
-      passo.classList.toggle("passo--ativo", indice === indiceAtivo);
-    });
-
-    imagens.forEach((imagem, indice) => {
-      imagem.classList.toggle("projeto__imagem--ativa", indice === indiceAtivo);
-      imagem.classList.toggle("projeto__imagem--anterior", indice < indiceAtivo);
-    });
-  }
-
-  // Só no computador: no celular cada passo já mostra a própria imagem
-  midias.add("(min-width: 761px)", () => {
-    passos.forEach((passo, indice) => {
-      ScrollTrigger.create({
-        trigger: passo,
-        start: "top 60%",
-        end: "bottom 60%",
-        onToggle: (gatilho) => {
-          if (gatilho.isActive) {
-            ativarPasso(indice);
-          }
-        },
-      });
-    });
-  });
-
+  // Com "menos movimento", as telas ficam uma embaixo da outra, paradas
   if (menosMovimento) {
     return;
   }
 
-  // Computador: a moldura chega deitada e vai se endireitando
-  midias.add("(min-width: 761px)", () => {
-    gsap.fromTo(".projeto__tela", {
-      rotateX: 30,
-      y: 90,
-      scale: 0.86,
-      transformPerspective: 1400,
-      transformOrigin: "50% 100%",
-    }, {
-      rotateX: 0,
-      y: 0,
-      scale: 1,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".projeto__vitrine",
-        start: "top 92%",
-        end: "top 25%",
-        scrub: true,
-      },
+  const vitrine = $(".projeto__vitrine");
+  const globo = $(".globo");
+  const conjunto = $(".globo__faces");
+  const faces = $$(".face");
+  const pontos = $$(".globo__ponto");
+
+  vitrine.classList.add("projeto__vitrine--globo");
+
+  const PASSO = 60;           // graus entre uma tela e a próxima no globo
+  const INCLINACAO = -38;     // eixo inclinado: o giro vai na diagonal
+  const ultimo = faces.length - 1;
+  const estado = { giro: 0, entrada: -0.45 };
+  let raio = 0;
+
+  // Raio do globo: grande o bastante para as faces não se encostarem
+  function medir() {
+    const altura = globo.offsetHeight;
+    raio = (altura / 2) / Math.tan((PASSO / 2) * Math.PI / 180) * 1.35;
+
+    faces.forEach((face, i) => {
+      face.style.transform = `rotateX(${-i * PASSO}deg) translateZ(${raio}px) rotateZ(${-INCLINACAO}deg)`;
     });
+  }
+
+  // Cada tela para reta por um tempo antes de girar para a próxima
+  function comPausa(posicao) {
+    const inteiro = Math.floor(posicao);
+    const resto = posicao - inteiro;
+    const movimento = suavizar(Math.min(1, Math.max(0, (resto - 0.18) / 0.64)));
+
+    return Math.min(ultimo, inteiro + movimento);
+  }
+
+  function desenhar() {
+    const posicao = comPausa(estado.giro) + estado.entrada;
+    const angulo = posicao * PASSO;
+
+    conjunto.style.transform = `translateZ(${-raio}px) rotateZ(${INCLINACAO}deg) rotateX(${angulo}deg)`;
+
+    // As faces que estão saindo ou chegando ficam mais apagadas
+    faces.forEach((face, i) => {
+      const distancia = Math.abs(i - posicao);
+      face.style.opacity = String(Math.max(0, 1 - distancia * 0.85));
+    });
+
+    const atual = Math.round(Math.min(ultimo, Math.max(0, posicao)));
+
+    pontos.forEach((ponto, i) => {
+      ponto.classList.toggle("globo__ponto--ativo", i === atual);
+    });
+  }
+
+  medir();
+  desenhar();
+  window.addEventListener("resize", () => {
+    medir();
+    desenhar();
   });
 
-  // Celular: cada imagem chega do mesmo jeito, uma por vez
-  midias.add("(max-width: 760px)", () => {
-    for (const imagem of $$(".passo__imagem")) {
-      gsap.fromTo(imagem, {
-        rotateX: 28,
-        y: 90,
-        scale: 0.88,
-        transformPerspective: 900,
-        transformOrigin: "50% 100%",
-      }, {
-        rotateX: 0,
-        y: 0,
-        scale: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: imagem,
-          start: "top bottom",
-          end: "top 50%",
-          scrub: true,
-        },
-      });
-    }
+  // Chegando: o globo ainda está meio virado e termina de girar até a primeira tela
+  gsap.to(estado, {
+    entrada: 0,
+    ease: "none",
+    onUpdate: desenhar,
+    scrollTrigger: {
+      trigger: vitrine,
+      start: "top bottom",
+      end: "top top",
+      scrub: 0.6,
+    },
+  });
+
+  // Travado na tela: cada "andar" de rolagem gira uma tela
+  gsap.to(estado, {
+    giro: ultimo + 0.35,
+    ease: "none",
+    onUpdate: desenhar,
+    scrollTrigger: {
+      trigger: vitrine,
+      start: "top top",
+      end: () => `+=${window.innerHeight * 0.9 * (ultimo + 0.35)}`,
+      pin: true,
+      scrub: 0.6,
+      invalidateOnRefresh: true,
+    },
   });
 
   // Ficha técnica: os itens começam desalinhados e se alinham
@@ -382,7 +401,6 @@ function iniciarProjeto(midias) {
     },
   });
 }
-
 
 /* ---------- Em construção: os projetos passam para o lado ---------- */
 
@@ -702,7 +720,7 @@ function iniciar() {
   iniciarMenu({ rolagem });
   iniciarLinks(rolagem);
   iniciarAbertura();
-  iniciarProjeto(midias);
+  iniciarProjeto();
 
   if (!menosMovimento) {
     iniciarTitulos();

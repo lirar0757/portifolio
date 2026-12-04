@@ -15,7 +15,7 @@ A abertura conta a ideia do meu trabalho: centenas de cartões começam espalhad
 - Cena 3D na abertura, em que os cartões se arrumam conforme a rolagem
 - Rolagem suave e animações ligadas à rolagem da página
 - Fundo que muda de escuro para claro entre as seções
-- Vitrine do Organizador de Documentos, com a imagem trocando a cada passo
+- Vitrine do Organizador de Documentos em forma de globo: as telas giram na diagonal conforme a rolagem
 - Projetos em construção passando na horizontal (no computador)
 - Funciona bem no celular: menu próprio, nome em duas linhas e projetos um embaixo do outro
 - Respeita quem pediu "menos movimento" no sistema: a página aparece parada

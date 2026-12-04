@@ -734,79 +734,47 @@ html.lenis body {
 }
 
 .projeto__vitrine {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-  gap: clamp(2rem, 5vw, 5rem);
   margin-top: clamp(3rem, 8vw, 6rem);
 }
 
-/* A moldura acompanha a rolagem (sticky) enquanto os passos
-   passam ao lado. A imagem troca conforme o passo ativo. */
-.projeto__tela {
-  position: sticky;
-  top: 15vh;
+/* Sem JavaScript: os passos, um embaixo do outro */
+.globo__faces {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 6vw, 4.5rem);
+  counter-reset: passo;
+}
+
+/* Cada face: a tela do programa e a legenda do passo */
+.face {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  counter-increment: passo;
+}
+
+.face__tela {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-
-  /* Proporção de tela de computador, sem passar de 70% da altura */
-  aspect-ratio: 5 / 4;
-  max-height: 70vh;
-  padding: clamp(1rem, 2vw, 1.75rem);
-  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  padding: clamp(0.75rem, 1.5vw, 1.25rem);
   border-radius: 14px;
   background-color: #FFFFFF;
   box-shadow: 0 0 0 1px var(--linha);
 }
 
-/* As imagens funcionam como uma pilha de cartões: a nova sobe de
-   baixo, meio torta, e se endireita; a anterior recua para o fundo. */
-.projeto__imagem {
-  grid-area: 1 / 1;
+.face__tela img {
   width: 100%;
   height: 100%;
   min-height: 0;
   object-fit: contain;
-  opacity: 0;
-  transform: translateY(24%) rotate(4deg) scale(0.94);
-  transition:
-    opacity 0.5s ease,
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.projeto__imagem--anterior {
-  transform: translateY(-8%) scale(0.86);
-}
-
-.projeto__imagem--ativa {
-  opacity: 1;
-  transform: none;
-}
-
-.projeto__passos {
-  counter-reset: passo;
-}
-
-.passo {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 70vh;
-  counter-increment: passo;
-  transition: opacity 0.5s ease;
-}
-
-/* Com JavaScript, só o passo que está no meio da tela fica aceso */
-.com-js .passo {
-  opacity: 0.3;
-}
-
-.com-js .passo--ativo {
-  opacity: 1;
-}
-
-.passo::before {
-  content: counter(passo);
+.face__legenda::before {
+  content: counter(passo) " de 3";
+  display: block;
   margin-bottom: 1rem;
   color: var(--realce);
   font-size: 1rem;
@@ -814,7 +782,7 @@ html.lenis body {
   font-stretch: 125%;
 }
 
-.passo__titulo {
+.face__titulo {
   font-size: clamp(1.75rem, 2.6vw, 2.5rem);
   font-weight: 700;
   font-stretch: 118%;
@@ -822,13 +790,100 @@ html.lenis body {
   letter-spacing: -0.02em;
 }
 
-.passo__texto {
+.face__texto {
   max-width: 28rem;
   margin-top: 1rem;
 }
 
-.passo__imagem {
+.globo__pontos {
   display: none;
+}
+
+/* ---- Com JavaScript: o globo ----
+   A seção trava na tela. As faces ficam em volta de um cilindro
+   deitado (como um globo girando de cima para baixo) e o
+   JavaScript gira esse cilindro conforme a rolagem. */
+.projeto__vitrine--globo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  height: 100vh;
+  height: 100svh;
+  margin-top: 0;
+  perspective: 1800px;
+}
+
+.projeto__vitrine--globo .globo {
+  --altura-face: min(34rem, 66svh);
+
+  position: relative;
+  width: min(68rem, 100%);
+  height: var(--altura-face);
+  transform-style: preserve-3d;
+}
+
+.projeto__vitrine--globo .globo__faces {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.projeto__vitrine--globo .face {
+  position: absolute;
+  inset: 0;
+  padding: clamp(1rem, 2.4vw, 2rem);
+  border-radius: 24px;
+  background-color: #FFFFFF;
+  box-shadow:
+    0 0 0 1px var(--linha),
+    0 30px 60px -30px rgba(27, 23, 38, 0.35);
+  backface-visibility: hidden;
+}
+
+.projeto__vitrine--globo .face__tela {
+  height: 100%;
+  aspect-ratio: auto;
+  padding: 0;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #E6E1EF;
+}
+
+/* Dentro do cartão branco, o texto fica sempre escuro */
+.projeto__vitrine--globo .face__legenda {
+  color: var(--cor-tinta);
+}
+
+.projeto__vitrine--globo .face__legenda::before {
+  color: #6E56C9;
+}
+
+.projeto__vitrine--globo .face__texto {
+  color: #4A4459;
+}
+
+.projeto__vitrine--globo .globo__pontos {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.globo__ponto {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background-color: var(--linha);
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.globo__ponto--ativo {
+  background-color: var(--realce);
+  transform: scale(1.35);
 }
 
 .projeto__ficha {
@@ -1217,31 +1272,40 @@ html.lenis body {
     max-width: 20rem;
   }
 
-  /* Projeto: sem moldura fixa; cada passo mostra a própria imagem */
-  .projeto__vitrine {
+  /* Projeto: no celular, a tela fica em cima e a legenda embaixo */
+  .face {
     grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
 
-  .projeto__tela {
-    display: none;
+  .projeto__vitrine--globo .globo {
+    --altura-face: min(36rem, 72svh);
   }
 
-  .passo,
-  .com-js .passo {
+  .projeto__vitrine--globo .face {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .projeto__vitrine--globo .face__tela {
+    flex: 1 1 auto;
+    height: auto;
     min-height: 0;
-    opacity: 1;
   }
 
-  .passo + .passo {
-    margin-top: 3.5rem;
+  .projeto__vitrine--globo .face__legenda::before {
+    margin-bottom: 0.5rem;
   }
 
-  .passo__imagem {
-    display: block;
-    width: 100%;
-    margin-top: 1.5rem;
-    border-radius: 10px;
-    box-shadow: 0 0 0 1px var(--linha);
+  .projeto__vitrine--globo .face__titulo {
+    font-size: 1.5rem;
+  }
+
+  .projeto__vitrine--globo .face__texto {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
 
   .projeto__ficha {
