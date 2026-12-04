@@ -139,6 +139,16 @@ body[data-tema="claro"] {
   --realce: #6E56C9;
 }
 
+/* Roxo: a página do Organizador de Documentos. O fundo escurece aos
+   poucos ao entrar nela e volta a mudar ao sair, como nas outras. */
+body[data-tema="roxo"] {
+  --fundo: #1C1631;
+  --texto: var(--cor-gelo);
+  --apagado: #A79FC2;
+  --linha: #3B3258;
+  --realce: var(--cor-lilas-claro);
+}
+
 h1,
 h2,
 h3,
@@ -807,9 +817,10 @@ html.lenis body {
 }
 
 /* ---- Com JavaScript: o globo ----
-   Um painel roxo-escuro, como a abertura, de ponta a ponta da tela.
-   Só as imagens giram, em volta de um globo imaginário de eixo
-   inclinado; as legendas ficam paradas embaixo e trocam sozinhas. */
+   O painel não tem fundo próprio: usa o roxo da página inteira, então
+   não há corte entre o cabeçalho, o globo e a ficha. Só um brilho lilás
+   que some antes das bordas. As imagens giram em volta de um globo de
+   eixo inclinado; as legendas ficam paradas embaixo e trocam sozinhas. */
 .projeto__vitrine--globo {
   position: relative;
   display: flex;
@@ -819,15 +830,16 @@ html.lenis body {
   gap: clamp(1.5rem, 3vh, 2.5rem);
   height: 100vh;
   height: 100svh;
+  margin-top: clamp(1rem, 3vw, 2.5rem);
   padding: 4.5rem var(--margem-conteudo) 2rem;
   overflow: hidden;
-  background:
-    radial-gradient(55% 50% at 50% 38%, rgba(139, 108, 240, 0.3), transparent 70%),
-    var(--cor-noite);
+  background: radial-gradient(50% 45% at 50% 40%, rgba(139, 108, 240, 0.22), transparent 75%);
   color: var(--cor-gelo);
   perspective: 1800px;
 }
 
+/* A esfera é maior que o painel; em cima e embaixo ela se desfaz aos
+   poucos, para não aparecer cortada quando o painel entra e sai */
 .projeto__vitrine--globo .globo__esfera {
   position: absolute;
   inset: 0;
@@ -835,6 +847,8 @@ html.lenis body {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
 }
 
 .projeto__vitrine--globo .globo {
@@ -888,7 +902,7 @@ html.lenis body {
   z-index: 2;
   display: grid;
   width: min(38rem, 100%);
-  text-shadow: 0 2px 18px rgba(16, 14, 23, 0.9);
+  text-shadow: 0 2px 18px rgba(28, 22, 49, 0.9);
 }
 
 .projeto__vitrine--globo .face__legenda {

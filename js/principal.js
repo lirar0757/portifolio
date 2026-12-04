@@ -523,6 +523,21 @@ function iniciarProjeto() {
     },
   });
 
+  // Saindo: enquanto a ficha chega, a esfera e as imagens sobem devagar e se
+  // apagam, em vez de o painel simplesmente subir e sumir
+  gsap.to([tela, globo, caixaDasLegendas, $(".globo__pontos")], {
+    y: () => -window.innerHeight * 0.12,
+    opacity: 0,
+    ease: "none",
+    scrollTrigger: {
+      trigger: ".projeto__ficha",
+      start: "top bottom",
+      end: "top 25%",
+      scrub: true,
+      invalidateOnRefresh: true,
+    },
+  });
+
   // Ficha técnica: os itens começam desalinhados e se alinham
   const desalinhamento = [70, -10, 110, 30];
 
