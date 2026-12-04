@@ -286,9 +286,10 @@ function iniciarSobre() {
 
 /* ---------- Projeto: as telas giram num globo ---------- */
 
-// As três telas ficam em volta de um globo imaginário. A rolagem gira
-// o globo: a tela da frente sobe para o canto superior esquerdo e vai
+// As três imagens ficam em volta de um globo imaginário. A rolagem gira
+// o globo: a imagem da frente sobe para o canto superior esquerdo e vai
 // para trás, enquanto a próxima nasce no canto inferior direito.
+// A legenda fica parada embaixo e troca junto.
 function iniciarProjeto() {
 
   // Com "menos movimento", as telas ficam uma embaixo da outra, paradas
@@ -301,23 +302,157 @@ function iniciarProjeto() {
   const conjunto = $(".globo__faces");
   const faces = $$(".face");
   const pontos = $$(".globo__ponto");
+  const caixaDasLegendas = $(".globo__legendas");
+  const tela = $(".globo__esfera");
+  const pincel = tela.getContext("2d");
 
   vitrine.classList.add("projeto__vitrine--globo");
 
+  // As legendas saem de dentro das faces (que giram) e ficam paradas embaixo
+  const legendas = faces.map((face) => {
+    const legenda = $(".face__legenda", face);
+    caixaDasLegendas.append(legenda);
+    return legenda;
+  });
+
   const PASSO = 60;           // graus entre uma tela e a próxima no globo
   const INCLINACAO = -38;     // eixo inclinado: o giro vai na diagonal
+  const PERSPECTIVA = 1800;   // a mesma do CSS (.projeto__vitrine--globo)
   const ultimo = faces.length - 1;
   const estado = { giro: 0, entrada: -0.45 };
-  let raio = 0;
+  const medida = { raio: 0, largura: 0, altura: 0, centroX: 0, centroY: 0, densidade: 1 };
 
-  // Raio do globo: grande o bastante para as faces não se encostarem
+  // Pontinhos espalhados pela superfície da esfera (sempre nos mesmos lugares)
+  const sortear = criarSorteio(2026);
+  const pontinhos = Array.from({ length: 170 }, () => {
+    const z = sortear(-1, 1);
+    const volta = sortear(0, Math.PI * 2);
+    const r = Math.sqrt(1 - z * z);
+    return [r * Math.cos(volta), r * Math.sin(volta), z, sortear(0.8, 2)];
+  });
+
+  // Raio do globo (grande o bastante para as imagens não se encostarem)
+  // e posição do centro da esfera dentro do painel
   function medir() {
     const altura = globo.offsetHeight;
-    raio = (altura / 2) / Math.tan((PASSO / 2) * Math.PI / 180) * 1.35;
+    medida.raio = (altura / 2) / Math.tan((PASSO / 2) * Math.PI / 180) * 1.35;
+    medida.largura = vitrine.clientWidth;
+    medida.altura = vitrine.clientHeight;
+    medida.centroX = globo.offsetLeft + globo.offsetWidth / 2;
+    medida.centroY = globo.offsetTop + altura / 2;
+    medida.densidade = Math.min(window.devicePixelRatio || 1, 2);
+
+    tela.width = Math.round(medida.largura * medida.densidade);
+    tela.height = Math.round(medida.altura * medida.densidade);
 
     faces.forEach((face, i) => {
-      face.style.transform = `rotateX(${-i * PASSO}deg) translateZ(${raio}px) rotateZ(${-INCLINACAO}deg)`;
+      face.style.transform = `rotateX(${-i * PASSO}deg) translateZ(${medida.raio}px) rotateZ(${-INCLINACAO}deg)`;
     });
+  }
+
+  // Leva um ponto da esfera (x, y, z entre -1 e 1) para a tela, com o
+  // mesmo giro e a mesma perspectiva que o CSS aplica nas imagens
+  function projetar(x, y, z, angulo) {
+    const a = angulo * Math.PI / 180;
+    const b = INCLINACAO * Math.PI / 180;
+    const R = medida.raio;
+
+    const y1 = (y * Math.cos(a) - z * Math.sin(a)) * R;
+    const z1 = (y * Math.sin(a) + z * Math.cos(a)) * R;
+    const x1 = x * R;
+
+    const x2 = x1 * Math.cos(b) - y1 * Math.sin(b);
+    const y2 = x1 * Math.sin(b) + y1 * Math.cos(b);
+
+    const meioX = medida.largura / 2;
+    const meioY = medida.altura / 2;
+    const escala = PERSPECTIVA / (PERSPECTIVA - (z1 - R));
+
+    return {
+      x: meioX + (medida.centroX - meioX + x2) * escala,
+      y: meioY + (medida.centroY - meioY + y2) * escala,
+      frente: z1 / R,
+    };
+  }
+
+  // Desenha uma linha da esfera; a parte de trás fica bem apagada
+  function linha(gerar, angulo, forca, cor) {
+    let anterior = null;
+
+    for (let i = 0; i <= 96; i++) {
+      const [x, y, z] = gerar((i / 96) * Math.PI * 2);
+      const atual = projetar(x, y, z, angulo);
+
+      if (anterior) {
+        const frente = (anterior.frente + atual.frente) / 2;
+        const alfa = frente > 0 ? forca * (0.35 + 0.65 * frente) : forca * 0.12;
+
+        pincel.strokeStyle = `rgba(${cor}, ${alfa})`;
+        pincel.beginPath();
+        pincel.moveTo(anterior.x, anterior.y);
+        pincel.lineTo(atual.x, atual.y);
+        pincel.stroke();
+      }
+
+      anterior = atual;
+    }
+  }
+
+  function desenharEsfera(angulo) {
+    const { largura, altura, densidade, raio } = medida;
+
+    pincel.setTransform(densidade, 0, 0, densidade, 0, 0);
+    pincel.clearRect(0, 0, largura, altura);
+
+    // O corpo da esfera: um brilho lilás, mais forte em cima à esquerda
+    const centro = projetar(0, 0, 0, angulo);
+    const distancia = PERSPECTIVA + raio;
+    const raioNaTela = PERSPECTIVA * raio / Math.sqrt(distancia * distancia - raio * raio);
+    const brilho = pincel.createRadialGradient(
+      centro.x - raioNaTela * 0.35, centro.y - raioNaTela * 0.4, raioNaTela * 0.05,
+      centro.x, centro.y, raioNaTela,
+    );
+
+    brilho.addColorStop(0, "rgba(139, 108, 240, 0.32)");
+    brilho.addColorStop(0.7, "rgba(110, 86, 201, 0.12)");
+    brilho.addColorStop(1, "rgba(110, 86, 201, 0.02)");
+
+    pincel.fillStyle = brilho;
+    pincel.beginPath();
+    pincel.arc(centro.x, centro.y, raioNaTela, 0, Math.PI * 2);
+    pincel.fill();
+
+    pincel.lineWidth = 1;
+    pincel.strokeStyle = "rgba(182, 156, 255, 0.22)";
+    pincel.stroke();
+
+    // Meridianos: passam pelos dois polos e giram junto com as imagens
+    for (let k = 0; k < 12; k++) {
+      const fi = (k / 12) * Math.PI;
+      linha((t) => [Math.cos(t), Math.sin(t) * Math.cos(fi), Math.sin(t) * Math.sin(fi)], angulo, 0.22, "182, 156, 255");
+    }
+
+    // Paralelos: círculos em volta do eixo
+    for (const graus of [30, 55, 125, 150]) {
+      const beta = graus * Math.PI / 180;
+      linha((t) => [Math.cos(beta), Math.sin(beta) * Math.cos(t), Math.sin(beta) * Math.sin(t)], angulo, 0.18, "182, 156, 255");
+    }
+
+    // O "equador": o caminho por onde as imagens passam, em destaque
+    pincel.lineWidth = 2;
+    linha((t) => [0, Math.cos(t), Math.sin(t)], angulo, 0.55, "182, 156, 255");
+    pincel.lineWidth = 1;
+
+    // Pontinhos na superfície
+    for (const [x, y, z, tamanho] of pontinhos) {
+      const p = projetar(x, y, z, angulo);
+      const alfa = p.frente > 0 ? 0.25 + 0.6 * p.frente : 0.07;
+
+      pincel.fillStyle = `rgba(217, 211, 234, ${alfa})`;
+      pincel.beginPath();
+      pincel.arc(p.x, p.y, tamanho * (p.frente > 0 ? 1 : 0.6), 0, Math.PI * 2);
+      pincel.fill();
+    }
   }
 
   // Cada tela para reta por um tempo antes de girar para a próxima
@@ -333,7 +468,8 @@ function iniciarProjeto() {
     const posicao = comPausa(estado.giro) + estado.entrada;
     const angulo = posicao * PASSO;
 
-    conjunto.style.transform = `translateZ(${-raio}px) rotateZ(${INCLINACAO}deg) rotateX(${angulo}deg)`;
+    conjunto.style.transform = `translateZ(${-medida.raio}px) rotateZ(${INCLINACAO}deg) rotateX(${angulo}deg)`;
+    desenharEsfera(angulo);
 
     // As faces que estão saindo ou chegando ficam mais apagadas
     faces.forEach((face, i) => {
@@ -345,6 +481,10 @@ function iniciarProjeto() {
 
     pontos.forEach((ponto, i) => {
       ponto.classList.toggle("globo__ponto--ativo", i === atual);
+    });
+
+    legendas.forEach((legenda, i) => {
+      legenda.classList.toggle("face__legenda--ativa", i === atual);
     });
   }
 

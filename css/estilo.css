@@ -710,8 +710,15 @@ html.lenis body {
 
 /* ---------- 4d. Projeto publicado ---------- */
 
+/* Sem margem lateral na seção: o painel do globo vai de ponta a ponta.
+   O cabeçalho, a vitrine e a ficha têm a margem deles. */
 .projeto {
-  padding: 0 var(--margem-conteudo) var(--espaco-secao);
+  padding: 0 0 var(--espaco-secao);
+}
+
+.projeto__cabecalho,
+.projeto__ficha {
+  margin-inline: var(--margem-conteudo);
 }
 
 .projeto__cabecalho {
@@ -735,47 +742,47 @@ html.lenis body {
 
 .projeto__vitrine {
   margin-top: clamp(3rem, 8vw, 6rem);
+  padding-inline: var(--margem-conteudo);
 }
 
-/* Sem JavaScript: os passos, um embaixo do outro */
+.globo__esfera {
+  display: none;
+}
+
+/* Sem JavaScript: cada passo com a imagem em cima e a legenda embaixo */
 .globo__faces {
   display: flex;
   flex-direction: column;
-  gap: clamp(2.5rem, 6vw, 4.5rem);
-  counter-reset: passo;
+  gap: clamp(3rem, 7vw, 5rem);
 }
 
-/* Cada face: a tela do programa e a legenda do passo */
 .face {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
-  counter-increment: passo;
+  gap: 1.5rem;
 }
 
 .face__tela {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  aspect-ratio: 16 / 10;
-  padding: clamp(0.75rem, 1.5vw, 1.25rem);
-  border-radius: 14px;
-  background-color: #FFFFFF;
-  box-shadow: 0 0 0 1px var(--linha);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .face__tela img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
+  max-width: min(100%, 56rem);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--linha);
 }
 
-.face__legenda::before {
-  content: counter(passo) " de 3";
+.face__legenda {
+  max-width: 36rem;
+  text-align: center;
+}
+
+.face__numero {
   display: block;
-  margin-bottom: 1rem;
+  margin-bottom: 0.6rem;
   color: var(--realce);
   font-size: 1rem;
   font-weight: 700;
@@ -791,36 +798,52 @@ html.lenis body {
 }
 
 .face__texto {
-  max-width: 28rem;
-  margin-top: 1rem;
+  margin-top: 0.75rem;
 }
 
+.globo__legendas,
 .globo__pontos {
   display: none;
 }
 
 /* ---- Com JavaScript: o globo ----
-   A seção trava na tela. As faces ficam em volta de um cilindro
-   deitado (como um globo girando de cima para baixo) e o
-   JavaScript gira esse cilindro conforme a rolagem. */
+   Um painel roxo-escuro, como a abertura, de ponta a ponta da tela.
+   Só as imagens giram, em volta de um globo imaginário de eixo
+   inclinado; as legendas ficam paradas embaixo e trocam sozinhas. */
 .projeto__vitrine--globo {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
+  gap: clamp(1.5rem, 3vh, 2.5rem);
   height: 100vh;
   height: 100svh;
-  margin-top: 0;
+  padding: 4.5rem var(--margem-conteudo) 2rem;
+  overflow: hidden;
+  background:
+    radial-gradient(55% 50% at 50% 38%, rgba(139, 108, 240, 0.3), transparent 70%),
+    var(--cor-noite);
+  color: var(--cor-gelo);
   perspective: 1800px;
 }
 
+.projeto__vitrine--globo .globo__esfera {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .projeto__vitrine--globo .globo {
-  --altura-face: min(34rem, 66svh);
+  --altura-face: min(26rem, 44svh);
 
   position: relative;
-  width: min(68rem, 100%);
+  z-index: 1;
+  flex: none;
+  width: min(60rem, 100%);
   height: var(--altura-face);
   transform-style: preserve-3d;
 }
@@ -836,37 +859,64 @@ html.lenis body {
 .projeto__vitrine--globo .face {
   position: absolute;
   inset: 0;
-  padding: clamp(1rem, 2.4vw, 2rem);
-  border-radius: 24px;
-  background-color: #FFFFFF;
-  box-shadow:
-    0 0 0 1px var(--linha),
-    0 30px 60px -30px rgba(27, 23, 38, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   backface-visibility: hidden;
 }
 
 .projeto__vitrine--globo .face__tela {
+  width: 100%;
   height: 100%;
-  aspect-ratio: auto;
-  padding: 0;
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px #E6E1EF;
 }
 
-/* Dentro do cartão branco, o texto fica sempre escuro */
+/* A imagem solta, no tamanho dela, com sombra e um contorno claro */
+.projeto__vitrine--globo .face__tela img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 40px 80px -30px rgba(0, 0, 0, 0.7);
+}
+
+/* As legendas, uma sobre a outra; só a da imagem da frente aparece */
+.projeto__vitrine--globo .globo__legendas {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: min(38rem, 100%);
+  text-shadow: 0 2px 18px rgba(16, 14, 23, 0.9);
+}
+
 .projeto__vitrine--globo .face__legenda {
-  color: var(--cor-tinta);
+  grid-area: 1 / 1;
+  max-width: none;
+  opacity: 0;
+  transform: translateY(1rem);
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.projeto__vitrine--globo .face__legenda::before {
-  color: #6E56C9;
+.projeto__vitrine--globo .face__legenda--ativa {
+  opacity: 1;
+  transform: none;
+}
+
+.projeto__vitrine--globo .face__numero {
+  color: var(--cor-lilas-claro);
 }
 
 .projeto__vitrine--globo .face__texto {
-  color: #4A4459;
+  color: #CFC8DE;
 }
 
 .projeto__vitrine--globo .globo__pontos {
+  position: relative;
+  z-index: 2;
   display: flex;
   gap: 0.6rem;
 }
@@ -875,14 +925,14 @@ html.lenis body {
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  background-color: var(--linha);
+  background-color: rgba(238, 234, 247, 0.25);
   transition:
     background-color 0.3s ease,
     transform 0.3s ease;
 }
 
 .globo__ponto--ativo {
-  background-color: var(--realce);
+  background-color: var(--cor-lilas-claro);
   transform: scale(1.35);
 }
 
@@ -1272,38 +1322,20 @@ html.lenis body {
     max-width: 20rem;
   }
 
-  /* Projeto: no celular, a tela fica em cima e a legenda embaixo */
-  .face {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+  /* Projeto: no celular, o globo e a legenda ficam menores */
+  .projeto__vitrine--globo {
+    padding-top: 4rem;
   }
 
   .projeto__vitrine--globo .globo {
-    --altura-face: min(36rem, 72svh);
-  }
-
-  .projeto__vitrine--globo .face {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .projeto__vitrine--globo .face__tela {
-    flex: 1 1 auto;
-    height: auto;
-    min-height: 0;
-  }
-
-  .projeto__vitrine--globo .face__legenda::before {
-    margin-bottom: 0.5rem;
+    --altura-face: min(14rem, 30svh);
   }
 
   .projeto__vitrine--globo .face__titulo {
-    font-size: 1.5rem;
+    font-size: 1.625rem;
   }
 
   .projeto__vitrine--globo .face__texto {
-    margin-top: 0.5rem;
     font-size: 0.9375rem;
     line-height: 1.5;
   }

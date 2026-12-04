@@ -172,11 +172,14 @@
         </div>
       </div>
 
-      <!-- As telas do Organizador, uma por passo. Com JavaScript, os
-           cartões viram as faces de um globo que gira com a rolagem: a tela
-           atual vai para trás e a próxima sobe de baixo. Sem JavaScript
-           (ou com "menos movimento"), aparecem um embaixo do outro. -->
+      <!-- As telas do Organizador, uma por passo. Com JavaScript, as
+           imagens viram as faces de um globo que gira com a rolagem, na
+           diagonal, e as legendas ficam paradas embaixo. Sem JavaScript
+           (ou com "menos movimento"), aparecem uma embaixo da outra. -->
       <div class="projeto__vitrine">
+        <!-- A esfera desenhada atrás das imagens (linhas e pontinhos) -->
+        <canvas class="globo__esfera" aria-hidden="true"></canvas>
+
         <div class="globo">
           <ol class="globo__faces">
             <li class="face">
@@ -185,6 +188,7 @@
               </div>
 
               <div class="face__legenda">
+                <span class="face__numero">1 de 3</span>
                 <h3 class="face__titulo">Escolha a pasta</h3>
 
                 <p class="face__texto">
@@ -200,6 +204,7 @@
               </div>
 
               <div class="face__legenda">
+                <span class="face__numero">2 de 3</span>
                 <h3 class="face__titulo">Confira antes de mexer</h3>
 
                 <p class="face__texto">
@@ -216,6 +221,7 @@
               </div>
 
               <div class="face__legenda">
+                <span class="face__numero">3 de 3</span>
                 <h3 class="face__titulo">Ajuste do seu jeito</h3>
 
                 <p class="face__texto">
@@ -227,6 +233,9 @@
             </li>
           </ol>
         </div>
+
+        <!-- No modo globo, as legendas vêm para cá e ficam paradas embaixo -->
+        <div class="globo__legendas"></div>
 
         <!-- Bolinhas que mostram em qual tela o globo está -->
         <div class="globo__pontos" aria-hidden="true">
