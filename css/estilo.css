@@ -230,6 +230,16 @@ button {
   transform: none;
 }
 
+/* Texto só para quem usa leitor de tela: avisa que o link abre em outra guia */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Ajustes pedidos pela biblioteca de rolagem suave (Lenis) */
 html.lenis,
 html.lenis body {
