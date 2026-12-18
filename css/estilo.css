@@ -204,7 +204,8 @@ button {
   white-space: nowrap;
 }
 
-/* Texto que só leitores de tela anunciam */
+/* Texto que só leitores de tela anunciam (por exemplo, o aviso de que
+   o link abre em outra guia) */
 .somente-leitor {
   position: absolute;
   width: 1px;
@@ -228,16 +229,6 @@ button {
 
 .pular:focus {
   transform: none;
-}
-
-/* Texto só para quem usa leitor de tela: avisa que o link abre em outra guia */
-.so-leitor {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Ajustes pedidos pela biblioteca de rolagem suave (Lenis) */
@@ -363,6 +354,134 @@ html.lenis body {
 }
 
 
+/* ---------- 3b. Tela de carregamento (a abertura do portfólio) ---------- */
+
+/* A tela só aparece quando o <head> liga a classe "carregando".
+   Enquanto ela está na frente, a página não rola, e o espaço da
+   barra de rolagem fica guardado: nada pula de lugar na saída. */
+html.carregando,
+html.carregando.lenis-stopped {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.carregamento {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  color: var(--cor-gelo);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.carregando .carregamento,
+.carregamento.carregamento--saindo {
+  display: block;
+}
+
+.carregamento--saindo {
+  pointer-events: none;
+}
+
+.carregamento__painel {
+  --progresso: 0;
+
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--margem);
+  background-color: var(--cor-noite);
+}
+
+/* O nome dá a largura; a linha e a legenda acompanham */
+.carregamento__centro {
+  display: grid;
+  width: max-content;
+  max-width: 100%;
+}
+
+.carregamento__nome {
+  margin: 0 0 1.25rem;
+  overflow: hidden;
+  font-size: clamp(2.5rem, 7vw, 5.25rem);
+  font-weight: 780;
+  font-stretch: 125%;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.carregamento__nome span {
+  display: block;
+  animation: carregamento-sobe 1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+/* A linha do carregamento: um fio apagado que vai enchendo de lilás */
+.carregamento__linha {
+  height: 1px;
+  background-color: rgb(238 234 247 / 0.14);
+  animation: carregamento-aparece 0.8s ease 0.2s backwards;
+}
+
+.carregamento__barra {
+  display: block;
+  height: 100%;
+  background-color: var(--cor-lilas-claro);
+  transform: scaleX(var(--progresso));
+  transform-origin: left;
+}
+
+.carregamento__legenda {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.75rem 0 0;
+  color: var(--apagado);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  animation: carregamento-aparece 0.8s ease 0.3s backwards;
+}
+
+.carregamento__numero {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes carregamento-sobe {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes carregamento-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Saída: o nome sobe e some, a linha e a legenda apagam e o fundo
+   se desfaz, mostrando a página (1,1 s ao todo, igual ao JS) */
+.carregamento--saindo .carregamento__nome span {
+  transform: translateY(-105%);
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+.carregamento--saindo .carregamento__linha,
+.carregamento--saindo .carregamento__legenda {
+  opacity: 0;
+  transition: opacity 0.4s ease 0.1s;
+}
+
+.carregamento--saindo .carregamento__painel {
+  opacity: 0;
+  transition: opacity 0.6s ease 0.45s;
+}
+
+
 /* ---------- 4a. Cabeçalho ---------- */
 
 /* "difference" inverte a cor do texto conforme o que está atrás:
@@ -419,6 +538,80 @@ html.lenis body {
 .cabecalho__link[aria-current="true"]::after {
   transform: scaleX(1);
   transform-origin: left;
+}
+
+/* Links, botão de som e (no celular) botão do menu, lado a lado */
+.cabecalho__acoes {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+/* Botão de som: quatro barrinhas que dançam enquanto a música toca */
+.cabecalho__som {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cabecalho__ondas {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.75rem;
+}
+
+.cabecalho__onda {
+  width: 2px;
+  height: 2px;
+  background-color: currentColor;
+  transition: height 0.4s ease;
+}
+
+/* Som ligado, mas esperando a primeira interação para começar
+   (regra dos navegadores): as barrinhas ficam em pé, paradas */
+.cabecalho__som[aria-pressed="true"] .cabecalho__onda {
+  height: 0.45rem;
+}
+
+.cabecalho__som[aria-pressed="true"] .cabecalho__onda:nth-child(even) {
+  height: 0.7rem;
+}
+
+.cabecalho__som--tocando .cabecalho__onda {
+  animation: onda-do-som 1.1s ease-in-out infinite alternate;
+}
+
+.cabecalho__som--tocando .cabecalho__onda:nth-child(2) {
+  animation-delay: -0.35s;
+}
+
+.cabecalho__som--tocando .cabecalho__onda:nth-child(3) {
+  animation-delay: -0.7s;
+}
+
+.cabecalho__som--tocando .cabecalho__onda:nth-child(4) {
+  animation-delay: -0.2s;
+}
+
+@keyframes onda-do-som {
+  from {
+    height: 2px;
+  }
+
+  to {
+    height: 0.75rem;
+  }
+}
+
+.sem-js .cabecalho__som {
+  display: none;
 }
 
 .cabecalho__botao {
@@ -1494,6 +1687,16 @@ html.lenis body {
 /* ---------- 6. Menos movimento ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+
+  /* Som ligado sem animação: as barrinhas ficam de alturas diferentes */
+  .cabecalho__som--tocando .cabecalho__onda {
+    animation: none;
+    height: 0.5rem;
+  }
+
+  .cabecalho__som--tocando .cabecalho__onda:nth-child(odd) {
+    height: 0.75rem;
+  }
 
   /* A cena fica parada, então a dica de rolar não faz sentido */
   .abertura__dica {

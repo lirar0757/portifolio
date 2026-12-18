@@ -6,12 +6,20 @@
    - GSAP + ScrollTrigger: animações ligadas à rolagem
    - Three.js: a cena 3D da abertura (ver cena.js)
 
+   A música de fundo é gerada na hora com Web Audio (ver musica.js).
+
+   Antes da página, aparece a tela de carregamento (ver
+   carregamento.js). A entrada da abertura só começa quando
+   ela sai da frente.
+
    Tudo aqui é um "extra". Sem JavaScript, a página continua
    completa e legível, só que parada.
    ========================================================== */
 
 import { criarCena } from "./cena.js";
 import { iniciarMenu } from "./menu.js";
+import { iniciarMusica } from "./musica.js";
+import { carregamento } from "./carregamento.js";
 
 
 /* ---------- Estado geral ---------- */
@@ -170,6 +178,12 @@ function iniciarAbertura() {
     abertura.classList.add("abertura--sem-3d");
   }
 
+  // Coberta pela tela de carregamento, a cena espera (sem gastar a placa de vídeo)
+  if (cena && !carregamento.aberta) {
+    cena.pausar(true);
+    carregamento.aoAbrir(() => cena.pausar(false));
+  }
+
   const letras = $$(".abertura__linha", nome).flatMap(separarLetras);
 
   raiz.classList.add("liberado");
@@ -180,9 +194,13 @@ function iniciarAbertura() {
   }
 
 
-  /* Entrada: o nome sobe letra por letra e os cartões aparecem */
+  /* Entrada: o nome sobe letra por letra e os cartões aparecem.
+     Fica pronta, parada, atrás da tela de carregamento, e começa
+     quando a cortina sobe. */
 
-  const entrada = gsap.timeline({ delay: 0.15 });
+  const entrada = gsap.timeline({ paused: true });
+
+  carregamento.aoAbrir(() => entrada.play());
 
   entrada
     .from(letras, {
@@ -858,6 +876,9 @@ function iniciarTemas() {
 
 function iniciar() {
 
+  // A música não depende das bibliotecas, então começa antes de tudo
+  iniciarMusica($(".cabecalho__som"));
+
   // Se as bibliotecas não carregarem, a página fica parada, mas completa
   if (!gsap || !ScrollTrigger) {
     raiz.classList.add("liberado");
@@ -871,6 +892,12 @@ function iniciar() {
 
   const rolagem = iniciarRolagem();
   const midias = gsap.matchMedia();
+
+  // Enquanto a tela de carregamento está na frente, a página não rola
+  if (rolagem && !carregamento.aberta) {
+    rolagem.stop();
+    carregamento.aoAbrir(() => rolagem.start());
+  }
 
   iniciarMenu({ rolagem });
   iniciarLinks(rolagem);
@@ -893,4 +920,9 @@ function iniciar() {
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 
-iniciar();
+try {
+  iniciar();
+} finally {
+  // Avisa a tela de carregamento que a página está montada (mesmo se algo falhar)
+  carregamento.pronta();
+}

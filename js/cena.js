@@ -268,6 +268,8 @@ export function criarCena(canvas, { rotulos = [], parada = false } = {}) {
   let cameraY = 0;
 
   let visivel = true;
+  let pausada = false;              // coberta pela tela de carregamento
+  let jaDesenhou = false;
   let precisaDesenhar = true;
   let quadro = 0;
   let largura = 1;
@@ -301,7 +303,7 @@ export function criarCena(canvas, { rotulos = [], parada = false } = {}) {
     cena.fog.near = distancia - 2;
     cena.fog.far = distancia + 18;
 
-    precisaDesenhar = true;
+    pedirDesenho();
   }
 
 
@@ -383,16 +385,35 @@ export function criarCena(canvas, { rotulos = [], parada = false } = {}) {
     posicionarRotulos();
   }
 
-  function repetir(tempo) {
-    quadro = requestAnimationFrame(repetir);
+  // Algo mudou: pede um desenho (e liga o laço, se ele estiver parado)
+  function pedirDesenho() {
+    precisaDesenhar = true;
 
-    // Quem pediu menos movimento só vê a cena redesenhada quando algo muda
-    if (!visivel || (parada && !precisaDesenhar)) {
+    if (!quadro) {
+      quadro = requestAnimationFrame(repetir);
+    }
+  }
+
+  // Cada quadro. O laço para sozinho quando não há o que desenhar e
+  // volta pelo pedirDesenho(), sem acordar o processador à toa:
+  // - fora da tela
+  // - coberta pela tela de carregamento (depois do primeiro quadro,
+  //   que já prepara tudo na placa de vídeo)
+  // - com menos movimento, quando nada mudou
+  function repetir(tempo) {
+    quadro = 0;
+
+    if (!visivel || (pausada && jaDesenhou) || (parada && !precisaDesenhar)) {
       return;
     }
 
     precisaDesenhar = false;
+    jaDesenhou = true;
     desenhar(tempo);
+
+    if (!parada) {
+      quadro = requestAnimationFrame(repetir);
+    }
   }
 
 
@@ -413,7 +434,7 @@ export function criarCena(canvas, { rotulos = [], parada = false } = {}) {
   // Para de desenhar quando a abertura sai da tela (economiza bateria)
   const observadorDeVisibilidade = new IntersectionObserver(([registro]) => {
     visivel = registro.isIntersecting;
-    precisaDesenhar = true;
+    pedirDesenho();
   });
   observadorDeVisibilidade.observe(canvas);
 
@@ -422,7 +443,6 @@ export function criarCena(canvas, { rotulos = [], parada = false } = {}) {
   }
 
   ajustarTamanho();
-  quadro = requestAnimationFrame(repetir);
 
 
   /* Controles usados pelo principal.js */
@@ -430,12 +450,18 @@ export function criarCena(canvas, { rotulos = [], parada = false } = {}) {
   return {
     definirProgresso(valor) {
       progresso = MathUtils.clamp(valor, 0, 1);
-      precisaDesenhar = true;
+      pedirDesenho();
     },
 
     definirEntrada(valor) {
       entrada = MathUtils.clamp(valor, 0, 1);
-      precisaDesenhar = true;
+      pedirDesenho();
+    },
+
+    // true enquanto a tela de carregamento cobre a cena
+    pausar(sim) {
+      pausada = sim;
+      pedirDesenho();
     },
 
     destruir() {

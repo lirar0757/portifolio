@@ -20,14 +20,45 @@
   <link rel="preload" href="./assets/fontes/archivo-variavel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./css/estilo.css">
 
-  <!-- Troca a classe "sem-js" por "com-js" antes de desenhar a página.
-       Assim, quem estiver sem JavaScript vê tudo pronto, sem animação. -->
-  <script>
-    document.documentElement.classList.replace("sem-js", "com-js");
+  <!-- Os módulos do site, pedidos todos de uma vez. Sem isso, o navegador
+       só descobre cada arquivo depois de baixar o anterior (o principal.js
+       chama a cena, que chama a biblioteca 3D, e assim por diante). -->
+  <link rel="modulepreload" href="./js/principal.js">
+  <link rel="modulepreload" href="./js/cena.js">
+  <link rel="modulepreload" href="./vendor/three.min.js">
+  <link rel="modulepreload" href="./js/menu.js">
+  <link rel="modulepreload" href="./js/musica.js">
 
-    setTimeout(() => {
-      document.documentElement.classList.add("liberado");
-    }, 2500);
+  <!-- Troca a classe "sem-js" por "com-js" antes de desenhar a página.
+       Assim, quem estiver sem JavaScript vê tudo pronto, sem animação.
+
+       Também liga a tela de carregamento, mas só em navegadores que
+       rodam o código do site (módulos). Ela sempre começa do topo.
+       Se o carregamento.js não chegar em 9 s, a tela some sozinha. -->
+  <script>
+    {
+      const raiz = document.documentElement;
+
+      raiz.classList.replace("sem-js", "com-js");
+
+      if ("noModule" in HTMLScriptElement.prototype) {
+        raiz.classList.add("carregando");
+
+        if ("scrollRestoration" in history) {
+          history.scrollRestoration = "manual";
+        }
+
+        setTimeout(() => {
+          if (!raiz.dataset.abertura) {
+            raiz.classList.remove("carregando");
+          }
+        }, 9000);
+      }
+
+      setTimeout(() => {
+        raiz.classList.add("liberado");
+      }, 2500);
+    }
   </script>
 </head>
 <body data-tema="escuro">
@@ -35,22 +66,63 @@
   <a class="pular" href="#sobre">Pular para o conteúdo</a>
 
 
+  <!-- ========== Tela de carregamento ==========
+       A abertura do portfólio: o nome e, embaixo, a linha do carregamento.
+       Sai sozinha quando a página está pronta. Só aparece com JavaScript
+       (ver carregamento.js). É só visual: quem usa leitor de tela já tem
+       a página toda logo abaixo. -->
+
+  <div class="carregamento" aria-hidden="true">
+    <div class="carregamento__painel">
+      <div class="carregamento__centro">
+        <p class="carregamento__nome"><span>Rafael Lira</span></p>
+
+        <div class="carregamento__linha">
+          <span class="carregamento__barra"></span>
+        </div>
+
+        <p class="carregamento__legenda">
+          <span>Carregando</span>
+          <span class="carregamento__numero">0%</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Roda assim que chega, antes do resto do site -->
+  <script type="module" src="./js/carregamento.js" async></script>
+
+
   <!-- ========== Cabeçalho ========== -->
 
   <header class="cabecalho">
     <a class="cabecalho__marca" href="#inicio" aria-label="Rafael Lira, voltar ao início">Rafael Lira</a>
 
-    <nav class="cabecalho__menu" aria-label="Seções do site">
-      <a class="cabecalho__link" href="#sobre">Sobre</a>
-      <a class="cabecalho__link" href="#projetos">Projetos</a>
-      <a class="cabecalho__link" href="#estudos">Estudos</a>
-      <a class="cabecalho__link" href="#curriculo">Currículo</a>
-      <a class="cabecalho__link" href="#contato">Contato</a>
-    </nav>
+    <div class="cabecalho__acoes">
+      <nav class="cabecalho__menu" aria-label="Seções do site">
+        <a class="cabecalho__link" href="#sobre">Sobre</a>
+        <a class="cabecalho__link" href="#projetos">Projetos</a>
+        <a class="cabecalho__link" href="#estudos">Estudos</a>
+        <a class="cabecalho__link" href="#curriculo">Currículo</a>
+        <a class="cabecalho__link" href="#contato">Contato</a>
+      </nav>
 
-    <button class="cabecalho__botao" type="button" aria-expanded="false" aria-controls="menu-celular">
-      Menu
-    </button>
+      <!-- Música de fundo (ver js/musica.js). Começa no primeiro clique ou
+           toque na página; este botão liga e desliga. Sem JavaScript, some. -->
+      <button class="cabecalho__som" type="button" aria-pressed="false" hidden>
+        <span class="cabecalho__ondas" aria-hidden="true">
+          <span class="cabecalho__onda"></span>
+          <span class="cabecalho__onda"></span>
+          <span class="cabecalho__onda"></span>
+          <span class="cabecalho__onda"></span>
+        </span>
+        Som<span class="somente-leitor">: música de fundo</span>
+      </button>
+
+      <button class="cabecalho__botao" type="button" aria-expanded="false" aria-controls="menu-celular">
+        Menu
+      </button>
+    </div>
   </header>
 
   <div class="menu-celular" id="menu-celular" hidden>
@@ -167,8 +239,8 @@
         </p>
 
         <div class="projeto__acoes">
-          <a class="botao botao--cheio" href="https://github.com/lirar0757/organizador-de-documentos" target="_blank" rel="noopener">Ver o código no GitHub<span class="so-leitor"> (abre em outra guia)</span></a>
-          <a class="botao" href="https://github.com/lirar0757/organizador-de-documentos/releases/latest" target="_blank" rel="noopener">Baixar para Windows<span class="so-leitor"> (abre em outra guia)</span></a>
+          <a class="botao botao--cheio" href="https://github.com/lirar0757/organizador-de-documentos" target="_blank" rel="noopener">Ver o código no GitHub<span class="somente-leitor"> (abre em outra guia)</span></a>
+          <a class="botao" href="https://github.com/lirar0757/organizador-de-documentos/releases/latest" target="_blank" rel="noopener">Baixar para Windows<span class="somente-leitor"> (abre em outra guia)</span></a>
         </div>
       </div>
 
@@ -409,7 +481,7 @@
         </ul>
       </div>
 
-      <a class="botao botao--cheio" href="https://www.linkedin.com/in/rafael-lira-337b52381/" target="_blank" rel="noopener">Conversar no LinkedIn<span class="so-leitor"> (abre em outra guia)</span></a>
+      <a class="botao botao--cheio" href="https://www.linkedin.com/in/rafael-lira-337b52381/" target="_blank" rel="noopener">Conversar no LinkedIn<span class="somente-leitor"> (abre em outra guia)</span></a>
     </section>
 
 
@@ -605,11 +677,11 @@
 
       <ul class="contato__links">
         <li>
-          <a class="contato__link" href="https://www.linkedin.com/in/rafael-lira-337b52381/" target="_blank" rel="noopener">LinkedIn<span class="so-leitor"> (abre em outra guia)</span></a>
+          <a class="contato__link" href="https://www.linkedin.com/in/rafael-lira-337b52381/" target="_blank" rel="noopener">LinkedIn<span class="somente-leitor"> (abre em outra guia)</span></a>
         </li>
 
         <li>
-          <a class="contato__link" href="https://github.com/lirar0757" target="_blank" rel="noopener">GitHub<span class="so-leitor"> (abre em outra guia)</span></a>
+          <a class="contato__link" href="https://github.com/lirar0757" target="_blank" rel="noopener">GitHub<span class="somente-leitor"> (abre em outra guia)</span></a>
         </li>
       </ul>
     </section>
