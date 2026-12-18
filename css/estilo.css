@@ -1472,6 +1472,322 @@ html.carregando.lenis-stopped {
 }
 
 
+/* ---------- 4i. Debug, o mascote ---------- */
+
+/* O ponto (0, 0) do .debug fica entre as patas dele; o JavaScript
+   move esse ponto pela tela e cada pose se desenha a partir dali. */
+.debug {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.debug__pose,
+.debug__z,
+.debug__balao {
+  position: absolute;
+  display: none;
+}
+
+.debug__pose {
+  overflow: visible;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.debug[data-pose="seguro"] .debug__pose {
+  cursor: grabbing;
+}
+
+.debug--parado .debug__pose {
+  pointer-events: none;
+}
+
+.debug[data-pose="lado"] .debug__pose--lado,
+.debug[data-pose="frente"] .debug__pose--frente,
+.debug[data-pose="cheirar"] .debug__pose--cheirar,
+.debug[data-pose="xixi"] .debug__pose--xixi,
+.debug[data-pose="deitado"] .debug__pose--deitado,
+.debug[data-pose="seguro"] .debug__pose--seguro,
+.debug[data-pose="paraquedas"] .debug__pose--paraquedas,
+.debug[data-pose="deitado"] .debug__z,
+.debug[data-latindo] .debug__balao {
+  display: block;
+}
+
+/* Olhando para a esquerda: espelha o desenho */
+.debug[data-olhando="-1"] .debug__pose--vira {
+  transform: scaleX(-1);
+}
+
+/* Cores (o mesmo laranja em qualquer pose) */
+.debug .c { fill: #FF8A3D; }
+.debug .o { fill: #C2581A; }
+.debug .k { fill: #100E17; }
+.debug .p, .debug-lona .p { fill: #4DA3FF; }
+.debug .w, .debug-lona .w { fill: #EEEAF7; }
+.debug .f, .debug-lona .f { fill: #8E87A6; }
+.debug .y { fill: #FFD23D; }
+.debug .z { fill: currentColor; }
+
+/* Andando: as duas posições das patas se revezam */
+.debug:not([data-passo="1"]) .pernas-b,
+.debug[data-passo="1"] .pernas-a {
+  display: none;
+}
+
+/* Parado de lado: o rabo abana */
+.debug:not([data-abanando]) .rabo-b {
+  display: none;
+}
+
+.debug[data-abanando] .rabo-a,
+.debug[data-abanando] .rabo-b {
+  animation: debug-revezar 0.3s steps(1) infinite;
+}
+
+.debug[data-abanando] .rabo-b {
+  animation-delay: -0.15s;
+}
+
+/* Pisca de vez em quando */
+.debug .olhos {
+  animation: debug-piscar 4.2s steps(1) infinite;
+}
+
+/* Fareja: a cabeça sobe e desce */
+.debug .focinho-a,
+.debug .focinho-b {
+  animation: debug-revezar 0.5s steps(1) infinite;
+}
+
+.debug .focinho-b {
+  animation-delay: -0.25s;
+}
+
+/* O xixi treme */
+.debug .jato {
+  animation: debug-revezar 0.22s steps(1) infinite;
+}
+
+/* Pego no mouse (ou caindo): as patas balançam; seguro, ele balança pelo alto da cabeça */
+.debug .patas {
+  animation: debug-balancar 0.3s steps(1) infinite;
+}
+
+.debug__pose--seguro {
+  transform-origin: 50% 0;
+}
+
+/* O paraquedas balança a partir da lona, e a lona abre de uma vez */
+.debug__pose--paraquedas {
+  transform-origin: 50% 0;
+}
+
+.debug .lona {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.debug--abriu .lona {
+  animation: debug-lona 0.3s steps(3);
+}
+
+/* Chegou no chão: uma amassadinha */
+.debug--pousou .debug__pose--frente {
+  transform-origin: 50% 100%;
+  animation: debug-pouso 0.32s steps(4);
+}
+
+/* Latindo: um balãozinho com "au!" em cima da cabeça */
+.debug__balao {
+  bottom: 30px;
+  left: 0;
+  padding: 2px 6px;
+  background-color: #EEEAF7;
+  color: #100E17;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: debug-latir 0.6s steps(1) infinite;
+}
+
+.debug__balao::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 3px);
+  border: 3px solid transparent;
+  border-top-color: #EEEAF7;
+}
+
+/* Dormindo: dois "z" sobem da cabeça */
+.debug__z {
+  top: -36px;
+  left: 14px;
+  width: 8px;
+  height: 8px;
+  color: var(--texto);
+  opacity: 0;
+  animation: debug-z 2.4s steps(6) infinite;
+}
+
+.debug__z + .debug__z {
+  animation-delay: -1.2s;
+}
+
+.debug[data-olhando="-1"] .debug__z {
+  left: -22px;
+}
+
+/* Poeira e a lona que cai: o JavaScript cria e anima cada pedaço */
+.debug-efeitos,
+.debug-poca {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 44;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.debug-efeitos span,
+.debug-lona {
+  position: absolute;
+}
+
+.debug-lona {
+  overflow: visible;
+}
+
+.debug-poeira {
+  background-color: #C9C3D9;
+}
+
+/* Xixi: a poça cresce, escorre pela linha, pinga três gotas e some.
+   O (0, 0) da .debug-poca fica no meio da poça, em cima da linha. */
+.debug-poca span {
+  position: absolute;
+  display: block;
+  background-color: #FFD23D;
+}
+
+.debug-poca__poca {
+  top: -3px;
+  left: -9px;
+  width: 18px;
+  height: 3px;
+  animation:
+    debug-poca-crescer 1.4s steps(2) both,
+    debug-sumir 0.8s 4.2s steps(3) forwards;
+}
+
+.debug-poca__fio {
+  top: 0;
+  left: var(--ponta);
+  width: 3px;
+  height: var(--fio);
+  transform-origin: 50% 0;
+  animation:
+    debug-escorrer 1.2s 0.6s steps(6) both,
+    debug-sumir 0.8s 4.2s steps(3) forwards;
+}
+
+.debug-poca__gota {
+  top: calc(var(--fio) - 3px);
+  left: var(--ponta);
+  width: 3px;
+  height: 3px;
+  animation: debug-pingar 1s 1.6s steps(8) both;
+}
+
+.debug-poca__gota:nth-child(4) {
+  animation-delay: 2.4s;
+}
+
+.debug-poca__gota:nth-child(5) {
+  animation-delay: 3.2s;
+}
+
+/* Na impressão, nada de mascote */
+@media print {
+  .debug,
+  .debug-efeitos,
+  .debug-poca {
+    display: none;
+  }
+}
+
+@keyframes debug-piscar {
+  0%,
+  95% { opacity: 1; }
+  96%,
+  100% { opacity: 0; }
+}
+
+@keyframes debug-revezar {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes debug-balancar {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-1px); }
+}
+
+@keyframes debug-lona {
+  0% { transform: scale(0.25, 0.2); }
+  60% { transform: scale(1.15, 0.9); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes debug-pouso {
+  0% { transform: scale(1.15, 0.75); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes debug-latir {
+  0% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(0.85); }
+}
+
+@keyframes debug-z {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(6px, -24px); }
+}
+
+@keyframes debug-poca-crescer {
+  0% { transform: scaleX(0.34); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes debug-sumir {
+  100% { opacity: 0; }
+}
+
+@keyframes debug-escorrer {
+  0% { transform: scaleY(0); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes debug-pingar {
+  0% { opacity: 0; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(3px); }
+  100% { opacity: 0; transform: translateY(33px); }
+}
+
+
 /* ---------- 5. Tablet ---------- */
 
 @media (max-width: 1024px) {

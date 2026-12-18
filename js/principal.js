@@ -7,6 +7,7 @@
    - Three.js: a cena 3D da abertura (ver cena.js)
 
    A música de fundo é gerada na hora com Web Audio (ver musica.js).
+   O Debug, o mascote que mora na última página, fica em mascote.js.
 
    Antes da página, aparece a tela de carregamento (ver
    carregamento.js). A entrada da abertura só começa quando
@@ -20,6 +21,7 @@ import { criarCena } from "./cena.js";
 import { iniciarMenu } from "./menu.js";
 import { iniciarMusica } from "./musica.js";
 import { carregamento } from "./carregamento.js";
+import { iniciarMascote } from "./mascote.js";
 
 
 /* ---------- Estado geral ---------- */
@@ -883,6 +885,7 @@ function iniciar() {
   if (!gsap || !ScrollTrigger) {
     raiz.classList.add("liberado");
     iniciarMenu();
+    iniciarMascote();
 
     return;
   }
@@ -901,6 +904,7 @@ function iniciar() {
 
   iniciarMenu({ rolagem });
   iniciarLinks(rolagem);
+  iniciarMascote({ rolagem });
   iniciarAbertura();
   iniciarProjeto();
 
