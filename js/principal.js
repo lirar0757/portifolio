@@ -129,6 +129,49 @@ function iniciarRolagem() {
 // passar por elas, a seção em si fica no FIM dessa caixa. Por isso os
 // links miram a caixa, e "#inicio" vai sempre para o topo da página,
 // com os cartões ainda bagunçados.
+/* ---------- Cabeçalho ---------- */
+
+// Assim que a página sai do topo, o cabeçalho ganha um fundo da cor da página
+// (ver estilo.css), para o nome, o som e o menu nunca ficarem misturados com
+// o que passa por baixo. Enquanto a abertura ainda está embaixo dele, o fundo
+// é o da abertura, que é sempre escura.
+function iniciarCabecalho() {
+  const cabecalho = $(".cabecalho");
+  const abertura = $(".abertura");
+
+  if (!cabecalho) {
+    return;
+  }
+
+  let pedido = 0;
+
+  const conferir = () => {
+    pedido = 0;
+    cabecalho.classList.toggle("cabecalho--fundo", window.scrollY > 4);
+    cabecalho.classList.toggle(
+      "cabecalho--abertura",
+      // (a folga de 2px é para arredondamentos: o link "Sobre" para a abertura bem na borda dele)
+      Boolean(abertura) && abertura.getBoundingClientRect().bottom > cabecalho.offsetHeight + 2,
+    );
+  };
+
+  const pedir = () => {
+    if (!pedido) {
+      pedido = requestAnimationFrame(conferir);
+    }
+  };
+
+  window.addEventListener("scroll", pedir, { passive: true });
+  window.addEventListener("resize", pedir);
+  conferir();
+}
+
+// Altura do cabeçalho: os links do menu param logo abaixo dele, não por baixo
+function alturaDoCabecalho() {
+  return $(".cabecalho")?.offsetHeight || 0;
+}
+
+
 function iniciarLinks(rolagem) {
   document.addEventListener("click", (evento) => {
     const link = evento.target.closest('a[href^="#"]');
@@ -148,11 +191,11 @@ function iniciarLinks(rolagem) {
     const destino = link.hash === "#inicio" ? 0 : (alvo.closest(".pin-spacer") || alvo);
 
     if (rolagem) {
-      rolagem.scrollTo(destino, { duration: 1.4 });
-    } else if (destino === 0) {
-      window.scrollTo({ top: 0, behavior: menosMovimento ? "auto" : "smooth" });
+      rolagem.scrollTo(destino, { duration: 1.4, offset: destino === 0 ? 0 : -alturaDoCabecalho() });
     } else {
-      destino.scrollIntoView({ behavior: menosMovimento ? "auto" : "smooth" });
+      const topo = destino === 0 ? 0 : destino.getBoundingClientRect().top + window.scrollY - alturaDoCabecalho();
+
+      window.scrollTo({ top: topo, behavior: menosMovimento ? "auto" : "smooth" });
     }
 
     // Leva o foco do teclado junto, sem rolar de novo
@@ -853,9 +896,13 @@ function iniciarTemas() {
   const gatilhos = [];
 
   // Manda no tema a seção ativa mais abaixo na página
-  // (perto do fim, duas seções podem estar ativas ao mesmo tempo)
+  // (perto do fim, duas seções podem estar ativas ao mesmo tempo).
+  // Bem no topo nenhuma está ativa ainda: aí vale a última que já começou (a abertura)
   function aplicarTema() {
-    const ativo = [...gatilhos].reverse().find((gatilho) => gatilho.isActive);
+    const posicao = window.scrollY;
+    const ativo = [...gatilhos].reverse().find((gatilho) => gatilho.isActive)
+      || [...gatilhos].reverse().find((gatilho) => gatilho.start <= posicao)
+      || gatilhos[0];
 
     if (!ativo) {
       return;
@@ -907,8 +954,9 @@ function iniciarDebug(rolagem = null) {
 
 function iniciar() {
 
-  // A música não depende das bibliotecas, então começa antes de tudo
+  // A música e o fundo do cabeçalho não dependem das bibliotecas, então começam antes de tudo
   iniciarMusica($(".cabecalho__som"));
+  iniciarCabecalho();
 
   // Se as bibliotecas não carregarem, a página fica parada, mas completa
   if (!gsap || !ScrollTrigger) {

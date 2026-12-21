@@ -484,8 +484,11 @@ html.carregando.lenis-stopped {
 
 /* ---------- 4a. Cabeçalho ---------- */
 
-/* "difference" inverte a cor do texto conforme o que está atrás:
-   fica claro sobre o fundo escuro e escuro sobre o fundo claro. */
+/* No topo da página, o cabeçalho é transparente e o "difference" inverte
+   a cor do texto conforme o que está atrás. Assim que a página rola, ele
+   ganha um fundo da cor da página (cabecalho--fundo), e o que passa por
+   baixo some atrás dele: o nome, o som e o menu nunca se misturam com
+   outros textos. */
 .cabecalho {
   position: fixed;
   top: 0;
@@ -499,6 +502,33 @@ html.carregando.lenis-stopped {
   padding: 1.25rem var(--margem);
   color: #FFFFFF;
   mix-blend-mode: difference;
+}
+
+/* O fundo: a cor da página, sumindo num degradê curto embaixo */
+.cabecalho::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.25rem;
+  z-index: -1;
+  background: linear-gradient(var(--fundo) calc(100% - 1.25rem), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.cabecalho--fundo {
+  color: var(--texto);
+  mix-blend-mode: normal;
+}
+
+.cabecalho--fundo::before {
+  opacity: 1;
+}
+
+/* Enquanto a abertura ainda está embaixo dele, as cores são as dela (sempre escura) */
+.cabecalho--abertura {
+  --fundo: var(--cor-noite);
+  --texto: var(--cor-gelo);
 }
 
 .cabecalho__marca {
@@ -1481,7 +1511,7 @@ html.carregando.lenis-stopped {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 45;
+  z-index: 55; /* por cima do cabeçalho (quando é levado até o topo), por baixo do menu do celular */
   width: 0;
   height: 0;
   pointer-events: none;
