@@ -108,8 +108,11 @@ function iniciarRolagem() {
     return null;
   }
 
+  // Um pouco "pesada": a página demora mais a alcançar o ponto e frear
+  // (lerp menor) e cada giro da roda anda um pouco menos
   const rolagem = new Lenis({
-    lerp: 0.09,
+    lerp: 0.07,
+    wheelMultiplier: 0.9,
     autoRaf: false,
   });
 
@@ -122,13 +125,6 @@ function iniciarRolagem() {
 }
 
 
-/* ---------- Links para as seções ---------- */
-
-// As seções que travam na tela (abertura e "Em construção") ficam dentro
-// de uma caixa extra criada pelo ScrollTrigger (".pin-spacer"). Depois de
-// passar por elas, a seção em si fica no FIM dessa caixa. Por isso os
-// links miram a caixa, e "#inicio" vai sempre para o topo da página,
-// com os cartões ainda bagunçados.
 /* ---------- Cabeçalho ---------- */
 
 // Assim que a página sai do topo, o cabeçalho ganha um fundo da cor da página
@@ -172,6 +168,13 @@ function alturaDoCabecalho() {
 }
 
 
+/* ---------- Links para as seções ---------- */
+
+// As seções que travam na tela (abertura e "Em construção") ficam dentro
+// de uma caixa extra criada pelo ScrollTrigger (".pin-spacer"). Depois de
+// passar por elas, a seção em si fica no FIM dessa caixa. Por isso os
+// links miram a caixa, e "#inicio" vai sempre para o topo da página,
+// com os cartões ainda bagunçados.
 function iniciarLinks(rolagem) {
   document.addEventListener("click", (evento) => {
     const link = evento.target.closest('a[href^="#"]');
