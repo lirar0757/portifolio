@@ -351,7 +351,7 @@ function iniciarSobre() {
 
 /* ---------- Projeto: as telas giram num globo ---------- */
 
-// As três imagens ficam em volta de um globo imaginário. A rolagem gira
+// As quatro imagens ficam em volta de um globo imaginário. A rolagem gira
 // o globo: a imagem da frente sobe para o canto superior esquerdo e vai
 // para trás, enquanto a próxima nasce no canto inferior direito.
 // A legenda fica parada embaixo e troca junto.
