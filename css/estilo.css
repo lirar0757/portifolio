@@ -1456,6 +1456,7 @@ html.carregando.lenis-stopped {
 }
 
 .rodape {
+  position: relative; /* para a neve de Natal ficar em cima da linha */
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -1535,7 +1536,17 @@ html.carregando.lenis-stopped {
 .debug .w, .debug-lona .w { fill: #EEEAF7; }
 .debug .f, .debug-lona .f { fill: #8E87A6; }
 .debug .y { fill: #FFD23D; }
+.debug .v { fill: #E8434F; }
 .debug .z { fill: currentColor; }
+
+/* O gorro de Papai Noel só aparece no Natal */
+.debug .gorro {
+  display: none;
+}
+
+.debug--natal .gorro {
+  display: inline;
+}
 
 /* Andando: as duas posições das patas se revezam */
 .debug:not([data-passo="1"]) .pernas-b,
@@ -1674,6 +1685,11 @@ html.carregando.lenis-stopped {
   background-color: #C9C3D9;
 }
 
+/* Neve que espirra quando ele cai em cima dela */
+.debug-neve {
+  background-color: #EEEAF7;
+}
+
 /* Xixi: a poça cresce, escorre pela linha, pinga três gotas e some.
    O (0, 0) da .debug-poca fica no meio da poça, em cima da linha. */
 .debug-poca span {
@@ -1719,11 +1735,81 @@ html.carregando.lenis-stopped {
   animation-delay: 3.2s;
 }
 
-/* Na impressão, nada de mascote */
+/* ---------- 4j. Neve de Natal na última página ---------- */
+
+/* Os flocos: uma tela fixa atrás de todo o conteúdo */
+.neve {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* A neve acumulada: uma faixa presa em cima da linha dos créditos */
+.neve__chao {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* A árvore de Natal: encostada na parede da direita, em pé em cima da linha */
+.arvore {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 1px);
+  pointer-events: none;
+}
+
+.arvore .y { fill: #FFD23D; }
+.arvore .g { fill: #3DBB6E; }
+.arvore .G { fill: #23874B; }
+.arvore .w { fill: #EEEAF7; }
+.arvore .m { fill: #7A4A2A; }
+.arvore .v { fill: #E8434F; }
+.arvore__luz--vermelha { fill: #E8434F; }
+.arvore__luz--azul { fill: #4DA3FF; }
+.arvore__luz--amarela { fill: #FFE89A; }
+
+/* As luzinhas piscam, cada cor no seu ritmo, e a estrela brilha */
+.arvore__luz {
+  animation: arvore-luz 1.2s steps(1) infinite;
+}
+
+.arvore__luz--azul {
+  animation-duration: 1.6s;
+  animation-delay: -0.5s;
+}
+
+.arvore__luz--amarela {
+  animation-duration: 2s;
+  animation-delay: -1.1s;
+}
+
+.arvore__estrela .y {
+  animation: arvore-estrela 2.4s steps(1) infinite;
+}
+
+@keyframes arvore-luz {
+  0% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes arvore-estrela {
+  0% { fill: #FFD23D; }
+  50% { fill: #FFF3B0; }
+}
+
+/* Na impressão, nada de mascote nem de Natal */
 @media print {
   .debug,
   .debug-efeitos,
-  .debug-poca {
+  .debug-poca,
+  .neve,
+  .neve__chao,
+  .arvore {
     display: none;
   }
 }

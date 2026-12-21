@@ -20,6 +20,7 @@ A abertura conta a ideia do meu trabalho: centenas de cartões começam espalhad
 - Projetos em construção passando na horizontal (no computador)
 - Música de fundo original, ambiente e bem baixinha, gerada na hora pelo navegador; vem ligada e começa na primeira interação (regra dos navegadores), e o botão "Som" do cabeçalho desliga e liga
 - O Debug, um beagle de pixel que mora na última página: quando você chega lá, ele desce de paraquedas até a linha antes dos créditos e fica andando nela, farejando, abanando o rabo, latindo, fazendo xixi e dormindo. Dá para pegar ele com o mouse ou o dedo e levar para qualquer lugar da página (perto da borda da tela, a página rola sozinha); solto, ele volta de paraquedas para a linha, no tempo dele
+- No Natal (de 1º de dezembro a 6 de janeiro), neva na última página: os flocos caem atrás do texto e se acumulam na linha dos créditos, que vai ficando branca, e uma árvore de Natal de pixel, com luzinhas piscando, fica encostada na parede da direita. O Debug ganha um gorro de Papai Noel, anda por cima da neve, abre um buraco nela quando cai e, de vez em quando, vai fazer xixi na árvore. Vez ou outra, bem discreta, a silhueta do Papai Noel no trenó com as renas cruza o céu na diagonal, atrás de tudo, deixando cair presentes que somem no ar. Para ver fora de época, abra o site com `?natal` no endereço
 - Funciona bem no celular: menu próprio, nome em duas linhas e projetos um embaixo do outro
 - Respeita quem pediu "menos movimento" no sistema: a página aparece parada
 - Continua completa e legível mesmo sem JavaScript
@@ -62,6 +63,7 @@ A abertura conta a ideia do meu trabalho: centenas de cartões começam espalhad
 │   ├── principal.js        → rolagem suave, animações e troca de tema
 │   ├── cena.js             → a cena 3D da abertura
 │   ├── mascote.js          → o Debug, o mascote da última página
+│   ├── natal.js            → a neve, a árvore e o trenó de Natal da última página
 │   ├── musica.js           → a música de fundo e o botão "Som"
 │   └── menu.js             → menu do celular
 ├── assets/

@@ -7,7 +7,8 @@
    - Three.js: a cena 3D da abertura (ver cena.js)
 
    A música de fundo é gerada na hora com Web Audio (ver musica.js).
-   O Debug, o mascote que mora na última página, fica em mascote.js.
+   O Debug, o mascote que mora na última página, fica em mascote.js,
+   e a neve e a árvore de Natal dessa página, em natal.js.
 
    Antes da página, aparece a tela de carregamento (ver
    carregamento.js). A entrada da abertura só começa quando
@@ -22,6 +23,7 @@ import { iniciarMenu } from "./menu.js";
 import { iniciarMusica } from "./musica.js";
 import { carregamento } from "./carregamento.js";
 import { iniciarMascote } from "./mascote.js";
+import { ehNatal, iniciarNatal } from "./natal.js";
 
 
 /* ---------- Estado geral ---------- */
@@ -848,33 +850,60 @@ function iniciarContato() {
 function iniciarTemas() {
   const secoes = $$("[data-tema]", $("main"));
   const linksDoMenu = $$(".cabecalho__link");
+  const gatilhos = [];
+
+  // Manda no tema a seção ativa mais abaixo na página
+  // (perto do fim, duas seções podem estar ativas ao mesmo tempo)
+  function aplicarTema() {
+    const ativo = [...gatilhos].reverse().find((gatilho) => gatilho.isActive);
+
+    if (!ativo) {
+      return;
+    }
+
+    const secao = ativo.trigger;
+
+    document.body.dataset.tema = secao.dataset.tema;
+
+    for (const link of linksDoMenu) {
+      if (link.hash === `#${secao.id}`) {
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
+  }
 
   for (const secao of secoes) {
-    ScrollTrigger.create({
+    gatilhos.push(ScrollTrigger.create({
       trigger: secao,
-      start: "top 55%",
+      // "clamp": se a seção for curta demais para chegar a 55% da tela
+      // (a última, em tablets e janelas estreitas), ela ativa no fim da página
+      start: "clamp(top 55%)",
       end: "bottom 55%",
-      onToggle: (gatilho) => {
-        if (!gatilho.isActive) {
-          return;
-        }
-
-        document.body.dataset.tema = secao.dataset.tema;
-
-        for (const link of linksDoMenu) {
-          if (link.hash === `#${secao.id}`) {
-            link.setAttribute("aria-current", "true");
-          } else {
-            link.removeAttribute("aria-current");
-          }
-        }
-      },
-    });
+      // espera o quadro seguinte, quando todas as seções já foram atualizadas
+      onToggle: () => requestAnimationFrame(aplicarTema),
+    }));
   }
 }
 
 
 /* ---------- Início ---------- */
+
+// O Debug e, no Natal, a neve e a árvore da última página
+function iniciarDebug(rolagem = null) {
+  let natal = null;
+
+  if (ehNatal()) {
+    try {
+      natal = iniciarNatal();
+    } catch (erro) {
+      console.error(erro);
+    }
+  }
+
+  iniciarMascote({ rolagem, natal });
+}
 
 function iniciar() {
 
@@ -885,7 +914,7 @@ function iniciar() {
   if (!gsap || !ScrollTrigger) {
     raiz.classList.add("liberado");
     iniciarMenu();
-    iniciarMascote();
+    iniciarDebug();
 
     return;
   }
@@ -904,7 +933,7 @@ function iniciar() {
 
   iniciarMenu({ rolagem });
   iniciarLinks(rolagem);
-  iniciarMascote({ rolagem });
+  iniciarDebug(rolagem);
   iniciarAbertura();
   iniciarProjeto();
 
@@ -922,6 +951,33 @@ function iniciar() {
 
   // Quando a fonte termina de carregar, as medidas mudam: recalcula tudo
   document.fonts.ready.then(() => ScrollTrigger.refresh());
+  recalcularQuandoMudarAltura();
+}
+
+// Se a altura da página muda depois de montada (a tela de carregamento sai,
+// uma imagem termina de carregar), as animações presas à rolagem ficam com as
+// medidas velhas: a última seção, por exemplo, deixava de trocar o tema.
+// Então, quando a altura muda, recalcula tudo (uma vez, depois que parar de mudar).
+function recalcularQuandoMudarAltura() {
+  if (!("ResizeObserver" in window)) {
+    return;
+  }
+
+  let alturaConhecida = document.documentElement.scrollHeight;
+  let espera = 0;
+
+  ScrollTrigger.addEventListener("refresh", () => {
+    alturaConhecida = document.documentElement.scrollHeight;
+  });
+
+  new ResizeObserver(() => {
+    clearTimeout(espera);
+    espera = setTimeout(() => {
+      if (Math.abs(document.documentElement.scrollHeight - alturaConhecida) > 2) {
+        ScrollTrigger.refresh();
+      }
+    }, 300);
+  }).observe(document.body);
 }
 
 try {
