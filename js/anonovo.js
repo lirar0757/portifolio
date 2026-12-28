@@ -5,13 +5,17 @@
    de artifício de pixel, coloridos: um foguete sobe da linha antes
    dos créditos, estoura em algum ponto do céu e as faíscas caem e
    se apagam, atrás do texto. É um de cada vez, com um respiro
-   entre eles (de vez em quando, vêm dois quase juntos).
+   entre eles (de vez em quando, vêm dois quase juntos). Vez ou
+   outra, passa um avião com uma faixa de feliz ano novo (ver
+   aviao.js).
 
    Para ver fora de época, abra o site com ?anonovo no endereço
    (e ?anonovo=nao para desligar mesmo na época).
 
-   Quem pediu menos movimento não vê os fogos.
+   Quem pediu menos movimento não vê os fogos nem o avião.
    ========================================================== */
+
+import { criarAviao } from "./aviao.js";
 
 const PIXEL = 3;                 // os fogos são de pixel, como o Debug
 const ESPERA = [1.3, 2.6];       // segundos entre um foguete e outro
@@ -69,10 +73,12 @@ export function iniciarFogos() {
      assim, os fogos acompanham a rolagem da página) */
 
   const relogio = window.gsap?.ticker;
+  const aviao = criarAviao();
   const foguetes = [];
   const faiscas = [];
   let largura = 0;
   let altura = 0;
+  let escala = 1;
   let espera = 0.8;              // segundos até o próximo foguete
   let ultimoLado = -1;
   let acordado = false;
@@ -80,7 +86,7 @@ export function iniciarFogos() {
   let anterior = 0;
 
   function medir() {
-    const escala = Math.min(window.devicePixelRatio || 1, 2);
+    escala = Math.min(window.devicePixelRatio || 1, 2);
 
     largura = window.innerWidth;
     altura = window.innerHeight;
@@ -189,6 +195,11 @@ export function iniciarFogos() {
 
     pincel.clearRect(0, 0, largura, altura);
 
+    // o avião passa atrás dos fogos
+    aviao.desenhar(pincel, {
+      dt, agora, largura, escala, topo, cima: Math.max(topo, 80), baixo: Math.min(linha, altura),
+    });
+
     for (let i = foguetes.length - 1; i >= 0; i -= 1) {
       const foguete = foguetes[i];
 
@@ -278,6 +289,7 @@ export function iniciarFogos() {
 
     foguetes.length = 0;
     faiscas.length = 0;
+    aviao.pousar();
     pincel.clearRect(0, 0, largura, altura);
   }
 

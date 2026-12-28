@@ -20,7 +20,7 @@ A abertura conta a ideia do meu trabalho: centenas de cartões começam espalhad
 - Projetos em construção passando na horizontal (no computador)
 - Música de fundo original, ambiente e bem baixinha, gerada na hora pelo navegador; vem ligada e começa na primeira interação (regra dos navegadores), e o botão "Som" do cabeçalho desliga e liga
 - O Debug, um beagle de pixel que mora na última página: quando você chega lá, ele desce de paraquedas até a linha antes dos créditos e fica andando nela, farejando, abanando o rabo, latindo, fazendo xixi e dormindo. Dá para pegar ele com o mouse ou o dedo e levar para qualquer lugar da página (perto da borda da tela, a página rola sozinha); solto, ele volta de paraquedas para a linha, no tempo dele
-- No Ano-Novo (de 26 de dezembro a 15 de janeiro), fogos de artifício de pixel, coloridos, estouram aos poucos pela última página, atrás do texto. Para ver fora de época, abra o site com `?anonovo` no endereço
+- No Ano-Novo (de 26 de dezembro a 15 de janeiro), fogos de artifício de pixel, coloridos, estouram aos poucos pela última página, atrás do texto. Vez ou outra, a silhueta de um avião cruza o céu puxando uma faixa de "Feliz 2027" (o ano muda sozinho). Para ver fora de época, abra o site com `?anonovo` no endereço
 - Funciona bem no celular: menu próprio, nome em duas linhas e projetos um embaixo do outro
 - Respeita quem pediu "menos movimento" no sistema: a página aparece parada
 - Continua completa e legível mesmo sem JavaScript
@@ -64,6 +64,7 @@ A abertura conta a ideia do meu trabalho: centenas de cartões começam espalhad
 │   ├── cena.js             → a cena 3D da abertura
 │   ├── mascote.js          → o Debug, o mascote da última página
 │   ├── anonovo.js          → os fogos de Ano-Novo da última página
+│   ├── aviao.js            → o avião com a faixa de feliz ano novo
 │   ├── musica.js           → a música de fundo e o botão "Som"
 │   └── menu.js             → menu do celular
 ├── assets/

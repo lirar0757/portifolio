@@ -8,7 +8,7 @@
 
    A música de fundo é gerada na hora com Web Audio (ver musica.js).
    O Debug, o mascote que mora na última página, fica em mascote.js,
-   e os fogos de Ano-Novo dessa página, em anonovo.js.
+   e os fogos de Ano-Novo dessa página, em anonovo.js e aviao.js.
 
    Antes da página, aparece a tela de carregamento (ver
    carregamento.js). A entrada da abertura só começa quando
