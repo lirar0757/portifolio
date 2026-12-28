@@ -953,11 +953,17 @@ function iniciarDebug(rolagem = null) {
   iniciarMascote({ rolagem });
 }
 
+// O ano dos créditos vira sozinho. Sem JavaScript, vale o que está no HTML
+function atualizarAno() {
+  $(".rodape__ano").textContent = new Date().getFullYear();
+}
+
 function iniciar() {
 
   // A música e o fundo do cabeçalho não dependem das bibliotecas, então começam antes de tudo
   iniciarMusica($(".cabecalho__som"));
   iniciarCabecalho();
+  atualizarAno();
 
   // Se as bibliotecas não carregarem, a página fica parada, mas completa
   if (!gsap || !ScrollTrigger) {
