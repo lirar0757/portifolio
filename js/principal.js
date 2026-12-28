@@ -8,7 +8,7 @@
 
    A música de fundo é gerada na hora com Web Audio (ver musica.js).
    O Debug, o mascote que mora na última página, fica em mascote.js,
-   e a neve e a árvore de Natal dessa página, em natal.js.
+   e os fogos de Ano-Novo dessa página, em anonovo.js.
 
    Antes da página, aparece a tela de carregamento (ver
    carregamento.js). A entrada da abertura só começa quando
@@ -23,7 +23,7 @@ import { iniciarMenu } from "./menu.js";
 import { iniciarMusica } from "./musica.js";
 import { carregamento } from "./carregamento.js";
 import { iniciarMascote } from "./mascote.js";
-import { ehNatal, iniciarNatal } from "./natal.js";
+import { ehAnoNovo, iniciarFogos } from "./anonovo.js";
 
 
 /* ---------- Estado geral ---------- */
@@ -940,19 +940,17 @@ function iniciarTemas() {
 
 /* ---------- Início ---------- */
 
-// O Debug e, no Natal, a neve e a árvore da última página
+// O Debug e, no Ano-Novo, os fogos da última página
 function iniciarDebug(rolagem = null) {
-  let natal = null;
-
-  if (ehNatal()) {
+  if (ehAnoNovo()) {
     try {
-      natal = iniciarNatal();
+      iniciarFogos();
     } catch (erro) {
       console.error(erro);
     }
   }
 
-  iniciarMascote({ rolagem, natal });
+  iniciarMascote({ rolagem });
 }
 
 function iniciar() {

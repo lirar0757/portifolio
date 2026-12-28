@@ -13,11 +13,6 @@
      Solto, ele abre o paraquedas e desce, no tempo dele, até a
      linha da última página. Se você rolar junto, vê ele descendo.
 
-   No Natal, ele usa um gorro de Papai Noel e anda por cima da neve
-   que se acumula na linha (ver natal.js). Quando cai na neve, abre
-   um buraco e a neve espirra para os lados. Ele anda só até a árvore
-   de Natal e, de vez em quando, vai até ela fazer xixi.
-
    Quem pediu menos movimento vê o Debug sentado na linha, sem voar.
    Ele é só enfeite: fica escondido dos leitores de tela e
    não entra na ordem do Tab.
@@ -41,24 +36,8 @@ const BORDA = 70;                // arrastando ele a esta distância da borda da
 
    Cada letra é uma cor (as cores ficam no CSS) e "." é vazio:
    c corpo, o orelha, k olho e nariz, E olho que pisca,
-   p azul, w branco, f cinza, y amarelo, v vermelho.
-   Os de lado olham para a direita; para a esquerda, o CSS espelha.
-   As camadas "gorro" (o gorro de Papai Noel) só aparecem no Natal. */
-
-const GORRO_DE_LADO = [
-  "..ww......",
-  "..wvv.....",
-  "....vvv...",
-  "....vvvvv.",
-  "...wwwwwww",
-];
-
-const GORRO_DE_FRENTE = [
-  "........ww",
-  "......vvww",
-  "...vvvvv..",
-  "..wwwwwwww",
-];
+   p azul, w branco, f cinza, y amarelo.
+   Os de lado olham para a direita; para a esquerda, o CSS espelha. */
 
 const DE_FRENTE = [
   "...cccccc...",
@@ -90,7 +69,6 @@ const POSES = {
       { classe: "rabo-b", linhas: [".c", ".c", ".c"] },
       { classe: "pernas-a", y: 6, linhas: ["..c.c..c.c....", "..c.c..c.c...."] },
       { classe: "pernas-b", y: 6, linhas: ["..c.c..c.c....", ".c...cc...c..."] },
-      { classe: "gorro", x: 4, y: -4, linhas: GORRO_DE_LADO },
     ],
   },
 
@@ -99,7 +77,6 @@ const POSES = {
     largura: 12, altura: 8,
     camadas: [
       { linhas: DE_FRENTE },
-      { classe: "gorro", x: 1, y: -3, linhas: GORRO_DE_FRENTE },
     ],
   },
 
@@ -133,8 +110,6 @@ const POSES = {
           "..c.c..coc....",
         ],
       },
-      { classe: "focinho-a gorro", x: 4, y: -2, linhas: GORRO_DE_LADO },
-      { classe: "focinho-b gorro", x: 4, y: -1, linhas: GORRO_DE_LADO },
     ],
   },
 
@@ -155,7 +130,6 @@ const POSES = {
         ],
       },
       { classe: "jato", y: 6, linhas: ["...y", "...y"] },
-      { classe: "gorro", x: 4, y: -4, linhas: GORRO_DE_LADO },
     ],
   },
 
@@ -171,8 +145,6 @@ const POSES = {
         ".cccccccocc...",
         "..cc....ccccc.",
       ],
-    }, {
-      classe: "gorro", x: 4, y: -4, linhas: GORRO_DE_LADO,
     }],
   },
 
@@ -192,7 +164,6 @@ const POSES = {
         ],
       },
       { classe: "patas", y: 7, linhas: ["....c..c....", "....c..c....", "...c....c..."] },
-      { classe: "gorro", x: 1, y: -2, linhas: GORRO_DE_FRENTE },
     ],
   },
 
@@ -216,7 +187,6 @@ const POSES = {
         ],
       },
       { x: 2, y: 10, linhas: DE_FRENTE },
-      { classe: "gorro", x: 3, y: 7, linhas: GORRO_DE_FRENTE },
     ],
   },
 };
@@ -300,21 +270,17 @@ function criarZ() {
  * @param {object} [opcoes]
  * @param {{ scrollTo(alvo: number, opcoes: object): void } | null} [opcoes.rolagem]
  *   a rolagem suave (Lenis), para rolar a página quando ele é arrastado até a borda
- * @param {{ altura(x: number): number, afundar(x: number, raio: number, fundo: number): number,
- *   aoMudar(acao: Function): void, fimDaLinha(): number } | null} [opcoes.natal]
- *   o Natal da última página (ver natal.js): com ele, o Debug põe o gorro, anda por cima
- *   da neve, afunda nela ao cair e anda só até a árvore
  */
-export function iniciarMascote({ rolagem = null, natal = null } = {}) {
+export function iniciarMascote({ rolagem = null } = {}) {
   // Ele é um extra: se algo falhar ao montar, a página segue sem ele
   try {
-    montarMascote(rolagem, natal);
+    montarMascote(rolagem);
   } catch (erro) {
     console.error(erro);
   }
 }
 
-function montarMascote(rolagem, natal) {
+function montarMascote(rolagem) {
   const linha = document.querySelector(".rodape");
 
   if (!linha || !window.matchMedia) {
@@ -326,7 +292,7 @@ function montarMascote(rolagem, natal) {
 
   const debug = document.createElement("div");
 
-  debug.className = natal ? "debug debug--natal" : "debug";
+  debug.className = "debug";
   debug.setAttribute("aria-hidden", "true");
   debug.dataset.pose = "";
 
@@ -372,7 +338,6 @@ function montarMascote(rolagem, natal) {
   let fimDaAtividade = 0;
   let destino = 0;
   let ultimoXixi = -Infinity;
-  let xixiNaArvore = false;      // indo até a árvore para fazer xixi nela
   let ultimaMexida = segundos();
 
   let ultimaRolagem = -Infinity;
@@ -400,22 +365,13 @@ function montarMascote(rolagem, natal) {
     recuo = parseFloat(getComputedStyle(linha).paddingLeft) || 0;
   }
 
-  // a linha na tela: { esq, dir, topo } (no Natal, ela acaba na árvore)
+  // a linha na tela: { esq, dir, topo }
   function chao() {
     const caixa = linha.getBoundingClientRect();
     const esq = caixa.left + Math.max(recuo, MEIO_PE);
-    const dir = Math.min(caixa.right - Math.max(recuo, MEIO_PE), natal ? natal.fimDaLinha() - MEIO_PE : Infinity);
+    const dir = caixa.right - Math.max(recuo, MEIO_PE);
 
     return { esq, dir: Math.max(esq, dir), topo: caixa.top };
-  }
-
-  // Onde as patas ficam no ponto x: em cima da linha ou da neve acumulada nela
-  function pisoEm(x, topo = chao().topo) {
-    if (!natal) {
-      return topo;
-    }
-
-    return topo - Math.round((natal.altura(x - 3 * PIXEL) + natal.altura(x) + natal.altura(x + 3 * PIXEL)) / 3);
   }
 
   function linhaNaTela() {
@@ -527,12 +483,7 @@ function montarMascote(rolagem, natal) {
     olhando = linhaAgora.esq + lugar < window.innerWidth / 2 ? 1 : -1;
     comecar("pouso", agora, 0.35);
 
-    const x = linhaAgora.esq + lugar;
-    const y = pisoEm(x, linhaAgora.topo);
-
-    if (!cairNaNeve(x, y, 5, 0.9)) {
-      levantarPoeira(x, y);
-    }
+    levantarPoeira(linhaAgora.esq + lugar, linhaAgora.topo);
 
     // a "amassadinha" da chegada
     debug.classList.remove("debug--pousou");
@@ -585,11 +536,6 @@ function montarMascote(rolagem, natal) {
       comecar("latir", agora, 1.2);
     } else if (escolha === "pulinho") {
       comecar("pulinho", agora, 0.45);
-    } else if (natal && Math.random() < 0.6) {
-      // no Natal, quase sempre vai fazer xixi na árvore
-      xixiNaArvore = true;
-      destino = largura;
-      comecar("andar", agora);
     } else {
       fazerXixi(agora);
     }
@@ -622,10 +568,10 @@ function montarMascote(rolagem, natal) {
   }
 
   // Poeira: sobe dos dois lados das patas quando ele chega no chão
-  function levantarPoeira(x, y, forca = 1, classe = "debug-poeira") {
+  function levantarPoeira(x, y, forca = 1) {
     for (const lado of [-1, 1]) {
       for (let i = 0; i < 4; i += 1) {
-        particula(classe, x + lado * (3 + i * 2) * PIXEL, y, (i < 2 ? 2 : 1) * PIXEL, [
+        particula("debug-poeira", x + lado * (3 + i * 2) * PIXEL, y, (i < 2 ? 2 : 1) * PIXEL, [
           { transform: "translate(0, 0)", opacity: 0.9 },
           { transform: `translate(${lado * (10 + i * 7) * forca}px, ${-(4 + i * 3) * forca}px)`, opacity: 0 },
         ], 480 + i * 100);
@@ -656,35 +602,6 @@ function montarMascote(rolagem, natal) {
       { transform: `translate(${lado * 10}px, ${10 * PIXEL}px) rotate(${lado * 70}deg) scale(0.9, 0.5)`, opacity: 0.9, offset: 0.7 },
       { transform: `translate(${lado * 14}px, ${13 * PIXEL}px) rotate(${lado * 90}deg) scale(0.9, 0.3)`, opacity: 0 },
     ], { duration: 650, easing: "cubic-bezier(0.5, 0, 0.8, 0.6)", fill: "both" }).onfinish = () => lona.remove();
-  }
-
-
-  // Caiu na neve: abre um buraco embaixo dele e a neve espirra, mais alto e mais longe que a poeira
-  function cairNaNeve(x, y, raio, fundo) {
-    const tirada = natal ? natal.afundar(x, raio, fundo) : 0;
-
-    if (tirada < 3) {
-      return false;
-    }
-
-    const forca = Math.min(1.6, 0.6 + tirada / 40);
-
-    levantarPoeira(x, y, forca, "debug-neve");
-
-    // uns flocos sobem e caem de volta
-    for (let i = 0; i < Math.min(10, Math.round(tirada / 6)); i += 1) {
-      const lado = i % 2 ? 1 : -1;
-      const longe = lado * sortear(8, 26) * forca;
-      const alto = sortear(10, 26) * forca;
-
-      particula("debug-neve", x + lado * sortear(0, 4) * PIXEL, y, PIXEL, [
-        { transform: "translate(0, 0)", opacity: 1 },
-        { transform: `translate(${longe * 0.6}px, ${-alto}px)`, opacity: 1, offset: 0.45 },
-        { transform: `translate(${longe}px, ${-alto * 0.2}px)`, opacity: 0 },
-      ], sortear(500, 800));
-    }
-
-    return true;
   }
 
 
@@ -728,7 +645,7 @@ function montarMascote(rolagem, natal) {
     for (const poca of pocas) {
       const x = linhaAgora.esq + poca.lugar;
 
-      poca.elemento.style.transform = `translate(${Math.round(x)}px, ${Math.round(pisoEm(x, linhaAgora.topo))}px)`;
+      poca.elemento.style.transform = `translate(${Math.round(x)}px, ${Math.round(linhaAgora.topo)}px)`;
     }
   }
 
@@ -786,27 +703,13 @@ function montarMascote(rolagem, natal) {
 
       if (Math.abs(destino - lugar) <= passo) {
         lugar = destino;
-
-        if (xixiNaArvore) {
-          // chegou na árvore: vira de costas para ela e levanta a perninha
-          xixiNaArvore = false;
-          olhando = -1;
-          fazerXixi(agora);
-        } else {
-          proximaAtividade(agora);
-        }
+        proximaAtividade(agora);
       } else {
         olhando = Math.sign(destino - lugar);
         lugar += olhando * passo;
       }
     } else if (atividade === "pulinho" && agora >= fimDaAtividade) {
-      const x = linhaAgora.esq + lugar;
-      const y = pisoEm(x, linhaAgora.topo);
-
-      if (!cairNaNeve(x, y, 3, 0.5)) {
-        levantarPoeira(x, y, 0.5);
-      }
-
+      levantarPoeira(linhaAgora.esq + lugar, linhaAgora.topo, 0.5);
       comecar("olhar", agora, sortear(1.2, 2));
     } else if (atividade !== "dormir" && atividade !== "andar" && agora >= fimDaAtividade && !mouseEmCima) {
       proximaAtividade(agora);
@@ -824,7 +727,7 @@ function montarMascote(rolagem, natal) {
     }
 
     px = linhaAgora.esq + lugar + window.scrollX;
-    py = pisoEm(linhaAgora.esq + lugar, linhaAgora.topo) - altura + window.scrollY;
+    py = linhaAgora.topo - altura + window.scrollY;
   }
 
   // Seguro pelo cangote: o corpo balança para o lado contrário do movimento e volta.
@@ -867,7 +770,7 @@ function montarMascote(rolagem, natal) {
   // Longe da linha, desce mais rápido; chegando perto, devagar.
   function quadroQueda(agora, dt) {
     const linhaAgora = chao();
-    const linhaNaPagina = pisoEm(px - window.scrollX, linhaAgora.topo) + window.scrollY;
+    const linhaNaPagina = linhaAgora.topo + window.scrollY;
     const falta = linhaNaPagina - py;
 
     if (falta < -2) {
@@ -943,7 +846,7 @@ function montarMascote(rolagem, natal) {
   }
 
   function quadroPulo(agora) {
-    const linhaNaPagina = pisoEm(px - window.scrollX) + window.scrollY;
+    const linhaNaPagina = chao().topo + window.scrollY;
     const parte = limitar((agora - pulo.inicio) / pulo.duracao, 0, 1);
 
     px = pulo.x0 + (pulo.x1 - pulo.x0) * parte;
@@ -1119,7 +1022,6 @@ function montarMascote(rolagem, natal) {
       clearTimeout(chegada);
       modo = "seguro";
       atividade = "";
-      xixiNaArvore = false;
       pulo = null;
       angulo = 0;
       giro = 0;
@@ -1172,7 +1074,7 @@ function montarMascote(rolagem, natal) {
     const linhaAgora = chao();
 
     px = linhaAgora.esq + limitar(lugar, 0, linhaAgora.dir - linhaAgora.esq) + window.scrollX;
-    py = pisoEm(px - window.scrollX, linhaAgora.topo) + window.scrollY;
+    py = linhaAgora.topo + window.scrollY;
     debug.classList.add("debug--parado");
     desenhar(0);
   }
@@ -1200,9 +1102,6 @@ function montarMascote(rolagem, natal) {
         conferir();
       }
     });
-
-    // a neve engrossou embaixo dele: ele sobe junto, em vez de ficar enterrado
-    natal?.aoMudar(() => (menosMovimento ? posicionarParado() : acordar()));
 
     // se a página já abriu lá embaixo, ele vem
     conferir();
