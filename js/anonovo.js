@@ -17,7 +17,7 @@ const PIXEL = 3;                 // os fogos são de pixel, como o Debug
 const ESPERA = [1.3, 2.6];       // segundos entre um foguete e outro
 const CHANCE_DE_DUPLA = 0.2;     // às vezes, o seguinte vem logo atrás
 const TELA_ESTREITA = 700;       // no celular: estouros menores, mais espaçados e sem dupla
-const BRILHO = 0.85;             // um pouco apagados, para não brigar com o texto
+const BRILHO = 0.55;             // discretos, para não brigar com o texto
 const GRAVIDADE = 55;            // px por segundo, a cada segundo
 const FREIO = 1.7;               // o ar segura as faíscas
 
